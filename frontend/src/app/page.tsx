@@ -1,16 +1,19 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { ScanLine, Upload, Recycle, AlertTriangle, Sparkles, MapPin, Database, ShieldAlert, Leaf, CheckCircle2, XCircle, Loader2, Cpu, Camera } from "lucide-react";
+import { ScanLine, Upload, Recycle, AlertTriangle, Sparkles, MapPin, Database, ShieldAlert, Leaf, CheckCircle2, XCircle, Loader2, Cpu, Camera, Video, VideoOff } from "lucide-react";
 
 export default function PlastixAIApp() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [history, setHistory] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const fetchHistory = async () => {
     try {
@@ -19,9 +22,54 @@ export default function PlastixAIApp() {
     } catch {}
   };
 
-  useEffect(() => { fetchHistory(); }, []);
+  useEffect(() => {
+    fetchHistory();
+    return () => stopCamera();
+  }, []);
+
+  const startCamera = async () => {
+    setError(null);
+    setResult(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      setTimeout(() => {
+        if (videoRef.current) videoRef.current.srcObject = stream;
+      }, 100);
+    } catch {
+      setError("Camera access denied or unavailable. Please allow browser camera permissions or upload a photo.");
+    }
+  };
+
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
+
+  const capturePhoto = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const file = new File([blob], "webcam-plastic-scan.jpg", { type: "image/jpeg" });
+      setSelectedFile(file);
+      setPreviewUrl(URL.createObjectURL(file));
+      stopCamera();
+    }, "image/jpeg", 0.92);
+  };
 
   const handleFile = (f: File) => {
+    stopCamera();
     setSelectedFile(f);
     setPreviewUrl(URL.createObjectURL(f));
     setResult(null);
@@ -82,42 +130,61 @@ export default function PlastixAIApp() {
       ),
       e("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" },
         e("div", { className: "lg:col-span-5 neon-glass rounded-3xl p-6" },
-          e("div", { className: "flex items-center justify-between mb-4" },
+          e("div", { className: "flex items-center justify-between mb-4 gap-2" },
             e("span", { className: "text-xs font-mono uppercase tracking-wider text-[#39FF14] flex items-center gap-2 font-bold" }, e(ScanLine, { className: "w-4 h-4" }), "Optical Polymer Scanner"),
-            selectedFile && e("button", { onClick: () => { setSelectedFile(null); setPreviewUrl(null); setResult(null); }, className: "text-xs text-emerald-300/70 hover:text-[#39FF14] cursor-pointer" }, "Reset")
+            e("div", { className: "flex items-center gap-2" },
+              !cameraOpen
+                ? e("button", { onClick: startCamera, className: "px-3 py-1 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/45 text-[#39FF14] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition" }, e(Video, { className: "w-3.5 h-3.5" }), "Live Cam")
+                : e("button", { onClick: stopCamera, className: "px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition" }, e(VideoOff, { className: "w-3.5 h-3.5" }), "Close Cam"),
+              (selectedFile || previewUrl) && e("button", { onClick: () => { stopCamera(); setSelectedFile(null); setPreviewUrl(null); setResult(null); }, className: "text-xs text-emerald-300/70 hover:text-[#39FF14] cursor-pointer" }, "Reset")
+            )
           ),
-          e("div", { onClick: () => fileInputRef.current?.click(), onDragOver: (ev: any) => ev.preventDefault(), onDrop: (ev: any) => { ev.preventDefault(); if (ev.dataTransfer.files?.[0]) handleFile(ev.dataTransfer.files[0]); }, className: "relative h-72 rounded-2xl border-2 border-dashed border-[#39FF14]/45 hover:border-[#39FF14] bg-[#010502]/80 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition group" },
+          e("div", {
+            onClick: () => { if (!cameraOpen) fileInputRef.current?.click(); },
+            onDragOver: (ev: any) => ev.preventDefault(),
+            onDrop: (ev: any) => { ev.preventDefault(); if (ev.dataTransfer.files?.[0]) handleFile(ev.dataTransfer.files[0]); },
+            className: "relative h-72 rounded-2xl border-2 border-dashed border-[#39FF14]/45 hover:border-[#39FF14] bg-[#010502]/80 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition group"
+          },
             e("input", { ref: fileInputRef, type: "file", accept: "image/*", className: "hidden", onChange: (ev: any) => { if (ev.target.files?.[0]) handleFile(ev.target.files[0]); } }),
-            previewUrl ? [
+            cameraOpen ? [
+              e("video", { key: "vid", ref: videoRef, autoPlay: true, playsInline: true, muted: true, className: "w-full h-full object-cover" }),
+              e("div", { key: "hud", className: "absolute inset-4 border border-[#39FF14]/50 rounded-xl pointer-events-none flex items-end justify-center pb-3" },
+                e("button", {
+                  type: "button",
+                  onClick: (ev: any) => { ev.stopPropagation(); capturePhoto(); },
+                  className: "pointer-events-auto px-4 py-2 rounded-full bg-[#39FF14] text-[#020804] font-black text-xs flex items-center gap-1.5 neon-glow cursor-pointer hover:bg-[#52ff33]"
+                }, e(Camera, { className: "w-4 h-4" }), "Capture Snapshot")
+              )
+            ] : previewUrl ? [
               e("img", { key: "img", src: previewUrl, alt: "Preview", className: "w-full h-full object-contain p-3" }),
               scanning && e(motion.div, { key: "beam", initial: { top: "0%" }, animate: { top: ["0%", "95%", "0%"] }, transition: { duration: 1.6, repeat: Infinity, ease: "easeInOut" }, className: "absolute left-0 right-0 h-1 bg-[#39FF14] shadow-[0_0_25px_#39FF14]" })
             ] : e("div", { className: "text-center p-6" },
               e("div", { className: "w-16 h-16 rounded-2xl bg-[#39FF14]/15 border border-[#39FF14]/45 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition neon-glow" }, e(Upload, { className: "w-7 h-7 text-[#39FF14]" })),
-              e("p", { className: "text-sm font-bold text-white" }, "Drop plastic image or click to scan"),
-              e("p", { className: "text-xs text-emerald-200/60 mt-1 flex items-center justify-center gap-1" }, e(Camera, { className: "w-3.5 h-3.5 text-[#39FF14]" }), "Camera & File Upload Ready")
-            )
-          ),
-          e("button", { onClick: handleScan, disabled: !selectedFile || scanning, className: "mt-5 w-full py-3.5 px-6 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-[#39FF14] text-[#020804] hover:bg-[#52ff33] disabled:opacity-35 transition neon-glow cursor-pointer" },
-            scanning ? [e(Loader2, { key: "l", className: "w-4 h-4 animate-spin" }), "Decoding Polymer Matrix..."] : [e(ScanLine, { key: "s", className: "w-4 h-4 stroke-[2.5]" }), "Scan Plastic & Generate Action Plan"]
-          ),
-          error && e("div", { className: "mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2" }, e(AlertTriangle, { className: "w-4 h-4 shrink-0 mt-0.5" }), e("span", null, error)),
-          e("div", { className: "mt-6 pt-5 border-t border-[#39FF14]/20 flex items-center justify-between gap-3" },
-            e("div", null, e("p", { className: "text-xs font-bold text-white" }, "Nearest Drop-Off Centers"), e("p", { className: "text-[11px] text-emerald-200/60" }, "Auto Nagar, Gajuwaka & Vizag Recyclers")),
-            e("a", { href: "https://google.com", target: "_blank", rel: "noreferrer", className: "px-3.5 py-2 rounded-xl neon-glass-card hover:border-[#39FF14] text-xs font-bold text-[#39FF14] flex items-center gap-1.5 transition shrink-0" }, e(MapPin, { className: "w-3.5 h-3.5" }), "Open Map")
-          )
-        ),
-        e("div", { className: "lg:col-span-7 space-y-6" },
-          result ? e(motion.div, { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, className: "neon-glass rounded-3xl p-6 md:p-8 space-y-6" },
-            e("div", { className: "flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#39FF14]/20" },
-              e("div", { className: "flex items-center gap-4" },
-                e("div", { className: "w-16 h-16 rounded-2xl bg-[#39FF14] flex flex-col items-center justify-center text-[#020804] font-black neon-glow shrink-0" },
-                  e("span", { className: "text-[10px] uppercase tracking-wider opacity-80" }, "Code"),
-                  e("span", { className: "text-2xl leading-none" }, "#" + result.resin_code)
-                ),
-                e("div", null, e("h3", { className: "text-xl md:text-2xl font-bold text-white" }, result.item_name), e("p", { className: "text-sm text-[#39FF14] font-medium" }, result.resin_name || result.plastic_type))
-              ),
-              e("div", { className: "flex flex-col items-end gap-1.5" },
 
+e("p", { className: "text-sm font-bold text-white" }, "Drop image here or click 'Live Cam' above"),
+e("p", { className: "text-xs text-emerald-200/60 mt-1 flex items-center justify-center gap-1" }, e(Camera, { className: "w-3.5 h-3.5 text-[#39FF14]" }), "Supports Live Webcam & File Upload")
+)
+),
+e("button", { onClick: handleScan, disabled: !selectedFile || scanning, className: "mt-5 w-full py-3.5 px-6 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-[#39FF14] text-[#020804] hover:bg-[#52ff33] disabled:opacity-35 transition neon-glow cursor-pointer" },
+scanning ? [e(Loader2, { key: "l", className: "w-4 h-4 animate-spin" }), "Decoding Polymer Matrix..."] : [e(ScanLine, { key: "s", className: "w-4 h-4 stroke-[2.5]" }), "Scan Plastic & Generate Action Plan"]
+),
+error && e("div", { className: "mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2" }, e(AlertTriangle, { className: "w-4 h-4 shrink-0 mt-0.5" }), e("span", null, error)),
+e("div", { className: "mt-6 pt-5 border-t border-[#39FF14]/20 flex items-center justify-between gap-3" },
+e("div", null, e("p", { className: "text-xs font-bold text-white" }, "Nearest Drop-Off Centers"), e("p", { className: "text-[11px] text-emerald-200/60" }, "Auto Nagar, Gajuwaka & Vizag Recyclers")),
+e("a", { href: "https://google.com", target: "_blank", rel: "noreferrer", className: "px-3.5 py-2 rounded-xl neon-glass-card hover:border-[#39FF14] text-xs font-bold text-[#39FF14] flex items-center gap-1.5 transition shrink-0" }, e(MapPin, { className: "w-3.5 h-3.5" }), "Open Map")
+)
+),
+e("div", { className: "lg:col-span-7 space-y-6" },
+result ? e(motion.div, { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, className: "neon-glass rounded-3xl p-6 md:p-8 space-y-6" },
+e("div", { className: "flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#39FF14]/20" },
+e("div", { className: "flex items-center gap-4" },
+e("div", { className: "w-16 h-16 rounded-2xl bg-[#39FF14] flex flex-col items-center justify-center text-[#020804] font-black neon-glow shrink-0" },
+e("span", { className: "text-[10px] uppercase tracking-wider opacity-80" }, "Code"),
+e("span", { className: "text-2xl leading-none" }, "#" + result.resin_code)
+),
+e("div", null, e("h3", { className: "text-xl md:text-2xl font-bold text-white" }, result.item_name), e("p", { className: "text-sm text-[#39FF14] font-medium" }, result.resin_name || result.plastic_type))
+),
+e("div", { className: "flex flex-col items-end gap-1.5" },
 result.recyclable ? e("span", { className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#39FF14]/20 border border-[#39FF14]/50 text-[#39FF14] text-xs font-bold" }, e(CheckCircle2, { className: "w-3.5 h-3.5" }), "Recyclable Stream") : e("span", { className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold" }, e(XCircle, { className: "w-3.5 h-3.5" }), "Special Disposal"),
 e("span", { className: "text-[11px] text-emerald-200/70 flex items-center gap-1" }, e(Leaf, { className: "w-3 h-3 text-[#39FF14]" }), "Est. " + (result.co2_saved_grams || 45) + "g CO2 saved")
 )
@@ -133,7 +200,7 @@ e("span", { className: "text-[11px] font-mono font-bold text-[#39FF14] shrink-0"
 ) : e("div", { className: "neon-glass rounded-3xl p-8 text-center" },
 e(ScanLine, { className: "w-10 h-10 text-[#39FF14] mx-auto mb-3 animate-pulse" }),
 e("h3", { className: "text-base font-bold text-white" }, "Ready for Optical Polymer Analysis"),
-e("p", { className: "text-xs text-emerald-200/70 max-w-md mx-auto mt-1" }, "Upload any plastic sample on the left to decode its Resin Code (#1-#7), recyclability stream, and DIY reuse plan.")
+e("p", { className: "text-xs text-emerald-200/70 max-w-md mx-auto mt-1" }, "Click 'Live Cam' or upload any plastic sample on the left to decode its Resin Code (#1-#7), recyclability stream, and DIY reuse plan.")
 ),
 e("div", { className: "neon-glass rounded-3xl p-6" },
 e("div", { className: "flex items-center justify-between mb-4" },
