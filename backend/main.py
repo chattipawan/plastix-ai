@@ -39,8 +39,7 @@ Analyze this image and identify the plastic item. Return ONLY valid raw JSON (no
   "resin_code": "Number 1 to 7 (e.g., 1)",
   "plastic_type": "Polymer acronym & full name (e.g., PET - Polyethylene Terephthalate)",
   "recyclable": true,
-  "recycling_instructions": "Clear, actionable 2-sentence preparation & disposal instruction for India",
-  "upcycling_idea": "Creative, practical DIY reuse/upcycling idea with short steps",
+
   "safety_note": "Short health/heat safety tip for this plastic type",
   "co2_saved_grams": 45
 }
@@ -101,8 +100,7 @@ async def scan_plastic(file: UploadFile = File(...)):
             "resin_code": "1",
             "plastic_type": "PET / Mixed Polymer",
             "recyclable": True,
-            "recycling_instructions": clean_json[:250],
-            "upcycling_idea": "Clean and repurpose as a self-watering planter or desk organizer.",
+
             "safety_note": "Avoid heating or storing hot liquids in single-use plastic.",
             "co2_saved_grams": 40,
         }
@@ -117,8 +115,7 @@ async def scan_plastic(file: UploadFile = File(...)):
                     "resin_code": str(data.get("resin_code", "1")),
                     "plastic_type": str(data.get("resin_name", "PET")),
                     "recyclable": bool(data.get("recyclable", True)),
-                    "recycling_instructions": str(data.get("recycling_instructions", "")),
-                    "upcycling_idea": str(data.get("upcycling_idea", "")),
+
                 }).execute()
                 db_saved = True
                 break
