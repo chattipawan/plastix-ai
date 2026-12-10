@@ -134,7 +134,7 @@ def get_recent_scans():
         return {"scans": []}
     for table_name in ["scans", "plastic_scans"]:
         try:
-            res = supabase.table(table_name).select("*").order("id", desc=True).limit(10).execute()
+            res = supabase.table(table_name).select("*").order("created_at", desc=True).limit(10).execute()
             return {"scans": res.data or []}
         except Exception:
             continue
