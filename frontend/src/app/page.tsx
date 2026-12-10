@@ -1,69 +1,157 @@
-import Image from "next/image";
+"use client";
+import React, { useState, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { ScanLine, Upload, Recycle, AlertTriangle, Sparkles, MapPin, Database, ShieldAlert, Leaf, CheckCircle2, XCircle, Loader2, Cpu, Camera } from "lucide-react";
 
-export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+export default function PlastixAIApp() {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [history, setHistory] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchHistory = async () => {
+    try {
+      const res = await fetch("http://127.0.0");
+      if (res.ok) { const data = await res.json(); setHistory(data.scans || []); }
+    } catch {}
+  };
+
+  useEffect(() => { fetchHistory(); }, []);
+
+  const handleFile = (f: File) => {
+    setSelectedFile(f);
+    setPreviewUrl(URL.createObjectURL(f));
+    setResult(null);
+    setError(null);
+  };
+
+  const handleScan = async () => {
+    if (!selectedFile) return;
+    setScanning(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", selectedFile);
+      const res = await fetch("http://127.0.0.1:8000/api/scan", { method: "POST", body: fd });
+      if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Scan failed"); }
+      const data = await res.json();
+      setResult(data);
+      fetchHistory();
+    } catch (err: any) {
+      setError(err.message || "Failed to connect to backend");
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const totalCo2 = history.reduce((acc, item) => acc + (item.co2_saved_grams || 45), 0);
+  const e = React.createElement;
+
+  return e("div", { className: "min-h-screen bg-[#020804] text-emerald-50 relative overflow-x-hidden" },
+    e("div", { className: "fixed inset-0 pointer-events-none" },
+      e("div", { className: "absolute top-[-12%] left-[-8%] w-[540px] h-[540px] bg-[#39FF14]/15 rounded-full blur-[140px]" }),
+      e("div", { className: "absolute bottom-[-12%] right-[-8%] w-[540px] h-[540px] bg-[#00FF66]/12 rounded-full blur-[140px]" }),
+      e("div", { className: "absolute inset-0 opacity-[0.07]", style: { backgroundImage: "linear-gradient(to right, #39FF14 1px, transparent 1px), linear-gradient(to bottom, #39FF14 1px, transparent 1px)", backgroundSize: "44px 44px" } })
+    ),
+    e("header", { className: "relative z-10 border-b border-[#39FF14]/25 bg-[#030d06]/75 backdrop-blur-2xl" },
+      e("div", { className: "max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4" },
+        e("div", { className: "flex items-center gap-3" },
+          e("div", { className: "w-11 h-11 rounded-2xl bg-[#39FF14] flex items-center justify-center neon-glow" }, e(Recycle, { className: "w-6 h-6 text-[#020804] stroke-[2.5]" })),
+          e("div", null,
+            e("div", { className: "flex items-center gap-2.5" },
+              e("h1", { className: "text-xl font-black tracking-wider text-[#39FF14] neon-text-glow" }, "PLASTIX AI"),
+              e("span", { className: "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#39FF14]/15 text-[#39FF14] border border-[#39FF14]/40" }, "PS-34")
+            ),
+            e("p", { className: "text-xs text-emerald-200/70" }, "Neon Polymer Vision & Circular Waste Intelligence")
+          )
+        ),
+        e("div", { className: "flex items-center gap-3 text-xs" },
+          e("div", { className: "flex items-center gap-2 px-3.5 py-1.5 rounded-full neon-glass-card" }, e(Cpu, { className: "w-3.5 h-3.5 text-[#39FF14]" }), e("span", null, "Gemini 3.5 Vision")),
+          e("div", { className: "flex items-center gap-2 px-3.5 py-1.5 rounded-full neon-glass-card" }, e(Database, { className: "w-3.5 h-3.5 text-[#39FF14]" }), e("span", null, history.length + " Live Scans"))
+        )
+      )
+    ),
+    e("main", { className: "relative z-10 max-w-7xl mx-auto px-6 py-10" },
+      e("div", { className: "text-center max-w-3xl mx-auto mb-10" },
+        e("div", { className: "inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/35 text-[#39FF14] text-xs font-semibold mb-4" }, e(Sparkles, { className: "w-3.5 h-3.5" }), "Next-Gen Sustainable Polymer Scanner"),
+        e("h2", { className: "text-3xl md:text-5xl font-black tracking-tight mb-3 text-white" }, "Scan Any Plastic. ", e("span", { className: "text-[#39FF14] neon-text-glow" }, "Decode Its Future.")),
+        e("p", { className: "text-emerald-100/70 text-sm md:text-base" }, "Instant Resin Code (#1-#7) detection, Indian recycling protocols, DIY upcycling blueprints, and nearby drop-off centers.")
+      ),
+      e("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" },
+        e("div", { className: "lg:col-span-5 neon-glass rounded-3xl p-6" },
+          e("div", { className: "flex items-center justify-between mb-4" },
+            e("span", { className: "text-xs font-mono uppercase tracking-wider text-[#39FF14] flex items-center gap-2 font-bold" }, e(ScanLine, { className: "w-4 h-4" }), "Optical Polymer Scanner"),
+            selectedFile && e("button", { onClick: () => { setSelectedFile(null); setPreviewUrl(null); setResult(null); }, className: "text-xs text-emerald-300/70 hover:text-[#39FF14] cursor-pointer" }, "Reset")
+          ),
+          e("div", { onClick: () => fileInputRef.current?.click(), onDragOver: (ev: any) => ev.preventDefault(), onDrop: (ev: any) => { ev.preventDefault(); if (ev.dataTransfer.files?.[0]) handleFile(ev.dataTransfer.files[0]); }, className: "relative h-72 rounded-2xl border-2 border-dashed border-[#39FF14]/45 hover:border-[#39FF14] bg-[#010502]/80 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition group" },
+            e("input", { ref: fileInputRef, type: "file", accept: "image/*", className: "hidden", onChange: (ev: any) => { if (ev.target.files?.[0]) handleFile(ev.target.files[0]); } }),
+            previewUrl ? [
+              e("img", { key: "img", src: previewUrl, alt: "Preview", className: "w-full h-full object-contain p-3" }),
+              scanning && e(motion.div, { key: "beam", initial: { top: "0%" }, animate: { top: ["0%", "95%", "0%"] }, transition: { duration: 1.6, repeat: Infinity, ease: "easeInOut" }, className: "absolute left-0 right-0 h-1 bg-[#39FF14] shadow-[0_0_25px_#39FF14]" })
+            ] : e("div", { className: "text-center p-6" },
+              e("div", { className: "w-16 h-16 rounded-2xl bg-[#39FF14]/15 border border-[#39FF14]/45 flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition neon-glow" }, e(Upload, { className: "w-7 h-7 text-[#39FF14]" })),
+              e("p", { className: "text-sm font-bold text-white" }, "Drop plastic image or click to scan"),
+              e("p", { className: "text-xs text-emerald-200/60 mt-1 flex items-center justify-center gap-1" }, e(Camera, { className: "w-3.5 h-3.5 text-[#39FF14]" }), "Camera & File Upload Ready")
+            )
+          ),
+          e("button", { onClick: handleScan, disabled: !selectedFile || scanning, className: "mt-5 w-full py-3.5 px-6 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-[#39FF14] text-[#020804] hover:bg-[#52ff33] disabled:opacity-35 transition neon-glow cursor-pointer" },
+            scanning ? [e(Loader2, { key: "l", className: "w-4 h-4 animate-spin" }), "Decoding Polymer Matrix..."] : [e(ScanLine, { key: "s", className: "w-4 h-4 stroke-[2.5]" }), "Scan Plastic & Generate Action Plan"]
+          ),
+          error && e("div", { className: "mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2" }, e(AlertTriangle, { className: "w-4 h-4 shrink-0 mt-0.5" }), e("span", null, error)),
+          e("div", { className: "mt-6 pt-5 border-t border-[#39FF14]/20 flex items-center justify-between gap-3" },
+            e("div", null, e("p", { className: "text-xs font-bold text-white" }, "Nearest Drop-Off Centers"), e("p", { className: "text-[11px] text-emerald-200/60" }, "Auto Nagar, Gajuwaka & Vizag Recyclers")),
+            e("a", { href: "https://google.com", target: "_blank", rel: "noreferrer", className: "px-3.5 py-2 rounded-xl neon-glass-card hover:border-[#39FF14] text-xs font-bold text-[#39FF14] flex items-center gap-1.5 transition shrink-0" }, e(MapPin, { className: "w-3.5 h-3.5" }), "Open Map")
+          )
+        ),
+        e("div", { className: "lg:col-span-7 space-y-6" },
+          result ? e(motion.div, { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, className: "neon-glass rounded-3xl p-6 md:p-8 space-y-6" },
+            e("div", { className: "flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#39FF14]/20" },
+              e("div", { className: "flex items-center gap-4" },
+                e("div", { className: "w-16 h-16 rounded-2xl bg-[#39FF14] flex flex-col items-center justify-center text-[#020804] font-black neon-glow shrink-0" },
+                  e("span", { className: "text-[10px] uppercase tracking-wider opacity-80" }, "Code"),
+                  e("span", { className: "text-2xl leading-none" }, "#" + result.resin_code)
+                ),
+                e("div", null, e("h3", { className: "text-xl md:text-2xl font-bold text-white" }, result.item_name), e("p", { className: "text-sm text-[#39FF14] font-medium" }, result.resin_name || result.plastic_type))
+              ),
+              e("div", { className: "flex flex-col items-end gap-1.5" },
+
+result.recyclable ? e("span", { className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#39FF14]/20 border border-[#39FF14]/50 text-[#39FF14] text-xs font-bold" }, e(CheckCircle2, { className: "w-3.5 h-3.5" }), "Recyclable Stream") : e("span", { className: "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-bold" }, e(XCircle, { className: "w-3.5 h-3.5" }), "Special Disposal"),
+e("span", { className: "text-[11px] text-emerald-200/70 flex items-center gap-1" }, e(Leaf, { className: "w-3 h-3 text-[#39FF14]" }), "Est. " + (result.co2_saved_grams || 45) + "g CO2 saved")
+)
+),
+e("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4" },
+e("div", { className: "p-4 rounded-2xl neon-glass-card space-y-2" }, e("div", { className: "flex items-center gap-2 text-[#39FF14] text-xs font-bold uppercase tracking-wider" }, e(Recycle, { className: "w-4 h-4" }), "Recycling Protocol"), e("p", { className: "text-sm text-emerald-50/90 leading-relaxed" }, result.recycling_instructions)),
+e("div", { className: "p-4 rounded-2xl neon-glass-card space-y-2" }, e("div", { className: "flex items-center gap-2 text-[#39FF14] text-xs font-bold uppercase tracking-wider" }, e(Sparkles, { className: "w-4 h-4" }), "DIY Upcycling Blueprint"), e("p", { className: "text-sm text-emerald-50/90 leading-relaxed" }, result.upcycling_idea))
+),
+e("div", { className: "p-3.5 rounded-xl bg-[#39FF14]/10 border border-[#39FF14]/30 flex items-center justify-between gap-4 text-xs" },
+e("div", { className: "flex items-center gap-2.5 text-emerald-100" }, e(ShieldAlert, { className: "w-4 h-4 text-[#39FF14] shrink-0" }), e("span", null, result.safety_note || "Rinse before recycling and avoid heating single-use plastics.")),
+e("span", { className: "text-[11px] font-mono font-bold text-[#39FF14] shrink-0" }, result.db_saved ? "DB Synced" : "Live Scan")
+)
+) : e("div", { className: "neon-glass rounded-3xl p-8 text-center" },
+e(ScanLine, { className: "w-10 h-10 text-[#39FF14] mx-auto mb-3 animate-pulse" }),
+e("h3", { className: "text-base font-bold text-white" }, "Ready for Optical Polymer Analysis"),
+e("p", { className: "text-xs text-emerald-200/70 max-w-md mx-auto mt-1" }, "Upload any plastic sample on the left to decode its Resin Code (#1-#7), recyclability stream, and DIY reuse plan.")
+),
+e("div", { className: "neon-glass rounded-3xl p-6" },
+e("div", { className: "flex items-center justify-between mb-4" },
+e("div", { className: "flex items-center gap-2" }, e(Database, { className: "w-4 h-4 text-[#39FF14]" }), e("h3", { className: "text-sm font-bold text-white" }, "Live PostgreSQL Scan Ledger")),
+e("span", { className: "text-xs font-mono font-bold text-[#39FF14] bg-[#39FF14]/15 px-3 py-1 rounded-full border border-[#39FF14]/35" }, "Impact: " + totalCo2 + "g CO2 Offset")
+),
+history.length > 0 ? e("div", { className: "space-y-2.5 max-h-60 overflow-y-auto pr-1" },
+history.map((item, idx) => e("div", { key: item.id || idx, className: "p-3 rounded-xl neon-glass-card flex items-center justify-between gap-3 text-xs" },
+e("div", { className: "flex items-center gap-3 min-w-0" },
+e("span", { className: "w-7 h-7 rounded-lg bg-[#39FF14]/20 border border-[#39FF14]/45 text-[#39FF14] font-black flex items-center justify-center shrink-0" }, "#" + item.resin_code),
+e("div", { className: "truncate" }, e("p", { className: "font-bold text-white truncate" }, item.item_name), e("p", { className: "text-[11px] text-emerald-200/60 truncate" }, item.resin_name || item.plastic_type))
+),
+e("span", { className: "px-2.5 py-0.5 rounded-full text-[10px] font-bold shrink-0 " + (item.recyclable ? "bg-[#39FF14]/20 text-[#39FF14] border border-[#39FF14]/40" : "bg-amber-500/20 text-amber-300 border border-amber-400/40") }, item.recyclable ? "Recyclable" : "Special")
+))
+) : e("p", { className: "text-xs text-emerald-200/60 text-center py-4" }, "Scan your first item to populate the live PostgreSQL community ledger!")
+)
+)
+)
+)
+);
 }
