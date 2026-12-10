@@ -37,7 +37,7 @@ Analyze this image and identify the plastic item. Return ONLY valid raw JSON (no
 {
   "item_name": "Short name of the plastic item (e.g., Clear PET Water Bottle)",
   "resin_code": "Number 1 to 7 (e.g., 1)",
-  "resin_name": "Polymer acronym & full name (e.g., PET - Polyethylene Terephthalate)",
+  "plastic_type": "Polymer acronym & full name (e.g., PET - Polyethylene Terephthalate)",
   "recyclable": true,
   "recycling_instructions": "Clear, actionable 2-sentence preparation & disposal instruction for India",
   "upcycling_idea": "Creative, practical DIY reuse/upcycling idea with short steps",
@@ -99,7 +99,7 @@ async def scan_plastic(file: UploadFile = File(...)):
         data = {
             "item_name": "Detected Plastic Item",
             "resin_code": "1",
-            "resin_name": "PET / Mixed Polymer",
+            "plastic_type": "PET / Mixed Polymer",
             "recyclable": True,
             "recycling_instructions": clean_json[:250],
             "upcycling_idea": "Clean and repurpose as a self-watering planter or desk organizer.",
