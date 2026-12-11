@@ -95,6 +95,7 @@ export default function PlastixAIApp() {
     }
   };
 
+  const openLiveMap = () => { if (navigator.geolocation) { navigator.geolocation.getCurrentPosition((pos) => { window.open(`https://google.com{pos.coords.latitude},${pos.coords.longitude},14z`, "_blank"); }, () => { window.open("https://google.com", "_blank"); }); } else { window.open("https://google.com", "_blank"); } };
   const totalCo2 = history.reduce((acc, item) => acc + (item.co2_saved_grams || 45), 0);
   const e = React.createElement;
 
@@ -171,7 +172,7 @@ scanning ? [e(Loader2, { key: "l", className: "w-4 h-4 animate-spin" }), "Decodi
 error && e("div", { className: "mt-4 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2" }, e(AlertTriangle, { className: "w-4 h-4 shrink-0 mt-0.5" }), e("span", null, error)),
 e("div", { className: "mt-6 pt-5 border-t border-[#39FF14]/20 flex items-center justify-between gap-3" },
 e("div", null, e("p", { className: "text-xs font-bold text-white" }, "Nearest Drop-Off Centers"), e("p", { className: "text-[11px] text-emerald-200/60" }, "Auto Nagar, Gajuwaka & Vizag Recyclers")),
-e("a", { href: "https://google.com/maps/search/plastic+recycling+center+near+Gajuwaka+Visakhapatnam", target: "_blank", rel: "noreferrer", className: "px-3.5 py-2 rounded-xl neon-glass-card hover:border-[#39FF14] text-xs font-bold text-[#39FF14] flex items-center gap-1.5 transition shrink-0" }, e(MapPin, { className: "w-3.5 h-3.5" }), "Open Map")
+e("button", { type: "button", onClick: openLiveMap, className: "px-3.5 py-2 rounded-xl neon-glass-card hover:border-[#39FF14] text-xs font-bold text-[#39FF14] flex items-center gap-1.5 transition shrink-0 cursor-pointer" }, e(MapPin, { className: "w-3.5 h-3.5" }), "Live GPS Map")
 )
 ),
 e("div", { className: "lg:col-span-7 space-y-6" },
