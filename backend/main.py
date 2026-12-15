@@ -1,4 +1,4 @@
-import os, json, time
+﻿import os, json, time
 from datetime import datetime
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -101,8 +101,8 @@ def get_recent_scans():
     if supabase:
         try:
             res = supabase.table("scans").select("*").limit(15).execute()
-            if res.data:
-                return {"scans": list(reversed(res.data))}
+            backup = load_backup(); sb_rows = list(reversed(res.data)) if res.data else []; return {"scans": backup if len(backup) >= len(sb_rows) else sb_rows}
         except Exception as e:
             print("SUPABASE SELECT ERROR:", e)
     return {"scans": load_backup()}
+

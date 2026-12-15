@@ -1,5 +1,57 @@
 [
   {
+    "id": 1797312455102,
+    "created_at": "2026-12-15T05:27:35.102178",
+    "item_name": "Spiral Notebook Cover",
+    "resin_code": "5",
+    "resin_name": "PP (Polypropylene)",
+    "recyclable": true,
+    "recycling_instructions": "Remove the metal wire spiral binder before disposal to facilitate proper recycling. Hand over the clean plastic cover to your local kabadiwala or dry waste collector.",
+    "upcycling_idea": "Cut the durable plastic cover into custom-sized bookmarks, stencil templates, or desk organizer dividers.",
+    "safety_note": "Do not expose polypropylene to direct open flame or high heat sources to prevent melting and toxic fumes.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
+    "id": 1797312343751,
+    "created_at": "2026-12-15T05:25:43.751411",
+    "item_name": "Smartphone Casing",
+    "resin_code": "7",
+    "resin_name": "PC/ABS (Polycarbonate / Acrylonitrile Butadiene Styrene)",
+    "recyclable": false,
+    "recycling_instructions": "Smartphone casings are made of engineering plastics bonded with metals and electronics, making them unrecyclable in standard municipal bins. Please drop them off at authorized e-waste collection centers or certified recycler facilities across India.",
+    "upcycling_idea": "Use the damaged phone body as a template for custom leathercraft or keep it as a fidget tool if completely decommissioned.",
+    "safety_note": "Do not burn plastic-electronic composites; toxic fumes containing dioxins and heavy metals are released.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
+    "id": 1797312320084,
+    "created_at": "2026-12-15T05:25:20.084342",
+    "item_name": "Mobile Phone Case",
+    "resin_code": "7",
+    "resin_name": "TPU (Thermoplastic Polyurethane)",
+    "recyclable": false,
+    "recycling_instructions": "This composite polymer phone case is not accepted in standard municipal dry waste streams across India. Dispose of it safely with mixed non-recyclable domestic refuse or explore specialized e-waste collection drives.",
+    "upcycling_idea": "Slice the material into anti-slip furniture feet or use the sturdy frame to secure loose cables under a desk.",
+    "safety_note": "Avoid exposing the soft case to open flames or extreme heat to prevent the release of toxic fumes.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
+    "id": 1797312306134,
+    "created_at": "2026-12-15T05:25:06.134457",
+    "item_name": "Phone Case",
+    "resin_code": "7",
+    "resin_name": "PC/TPU (Polycarbonate / Thermoplastic Polyurethane)",
+    "recyclable": false,
+    "recycling_instructions": "Multi-material polymer blends like phone cases cannot be easily processed in standard municipal facilities in India. Dispose of them responsibly through certified e-waste or dry waste collection drives.",
+    "upcycling_idea": "Transform it into a mini desk organizer by sticking small magnets on the back for holding paperclips or pins.",
+    "safety_note": "Avoid exposing the case to extreme heat, as low-quality TPU can degrade and leach harmful plasticizers.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
     "id": 1797311461414,
     "created_at": "2026-12-15T05:11:01.414219",
     "item_name": "Non-Plastic Item",

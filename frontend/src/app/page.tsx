@@ -182,7 +182,7 @@ export default function PlastixAIApp() {
       const host = "http://127.0.0.1:" + "8000";
       const res = await fetch(host + "/api/scan", { method: "POST", body: fd });
       if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Scan failed"); }
-      const data = await res.json(); setResult(data); fetchHistory();
+      const data = await res.json(); setResult(data); setHistory((prev) => [data, ...prev]); fetchHistory();
     } catch (err: any) { setError(err.message || "Failed to connect to backend"); }
     finally { setScanning(false); }
   };
@@ -318,3 +318,4 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
