@@ -23,7 +23,7 @@ export default function PlastixAIApp() {
   const [gpsStatus, setGpsStatus] = useState<string>("Vizag / Bhogapuram Hub Ready");
   const [result, setResult] = useState<any>(null);
   const [history, setHistory] = useState<any[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null); const [backendOnline, setBackendOnline] = useState<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -32,15 +32,11 @@ export default function PlastixAIApp() {
     try {
       const host = "http://127.0.0.1:" + "8000";
       const res = await fetch(host + "/api/scans");
-      if (res.ok) {
-        const data = await res.json();
-        setHistory(data.scans || []);
-      }
+      if (res.ok) { const data = await res.json(); setHistory(data.scans || []); setBackendOnline(true); } else { setBackendOnline(false); }
     } catch {}
   };
 
-  useEffect(() => {
-    fetchHistory();
+  useEffect(() => { fetchHistory(); const interval = setInterval(fetchHistory, 4000);
     if (typeof navigator !== "undefined" && navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (pos) => {
@@ -51,7 +47,7 @@ export default function PlastixAIApp() {
         () => setGpsStatus("Regional Hub Active (Click Open Live Map)")
       );
     }
-    return () => stopCamera();
+    return () => { clearInterval(interval); stopCamera(); };
   }, []);
 
   const openLiveMap = () => {
@@ -181,7 +177,7 @@ export default function PlastixAIApp() {
         ),
         e("div", { className: "flex flex-wrap items-center gap-3 text-xs" },
 e("button", { onClick: () => setShowGuide(true), className: "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/45 text-[#39FF14] font-bold cursor-pointer transition" }, e(BookOpen, { className: "w-3.5 h-3.5" }), "Resin #1-#7 Guide"),
-e("div", { className: "flex items-center gap-2 px-3.5 py-1.5 rounded-full neon-glass-card" }, e(BarChart3, { className: "w-3.5 h-3.5 text-[#39FF14]" }), e("span", null, recycleRate + "% Recyclable Rate")),
+e("div", { className: "flex items-center gap-2 px-3.5 py-1.5 rounded-full neon-glass-card" }, e(BarChart3, { className: "w-3.5 h-3.5 text-[#39FF14]" }), e("span", { className: backendOnline ? "text-[#39FF14] font-bold" : "text-amber-300" }, backendOnline ? "AI Server: Online" : "AI Server: Connecting...")),
 e("div", { className: "flex items-center gap-2 px-3.5 py-1.5 rounded-full neon-glass-card" }, e(Database, { className: "w-3.5 h-3.5 text-[#39FF14]" }), e("span", null, history.length + " Scans Logged"))
 )
 )
