@@ -1,4 +1,5 @@
 import os, json, time
+from datetime import datetime
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
@@ -16,21 +17,29 @@ SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 supabase: Client | None = create_client(SUPABASE_URL, SUPABASE_KEY) if SUPABASE_URL and SUPABASE_KEY and SUPABASE_URL.startswith("http") else None
+BACKUP_FILE = "scans_backup.json"
 
-PROMPT = """
-You are an expert polymer scientist and sustainable recycling advisor for India.
+def load_backup():
+    if os.path.exists(BACKUP_FILE):
+        try:
+            with open(BACKUP_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return []
+    return []
+
+def save_backup(row: dict):
+    rows = load_backup()
+    rows.insert(0, row)
+    with open(BACKUP_FILE, "w", encoding="utf-8") as f:
+        json.dump(rows[:50], f, indent=2)
+
+PROMPT = """You are an expert polymer scientist and sustainable recycling advisor for India.
 Analyze this image and identify the plastic item. Return ONLY valid raw JSON (no markdown, no backticks) with these exact keys:
-{
-  "item_name": "Short name of the plastic item",
-  "resin_code": "Number 1 to 7",
-  "resin_name": "Polymer acronym & full name (e.g., PP - Polypropylene)",
-  "recyclable": true,
-  "recycling_instructions": "Clear, actionable 2-sentence preparation & disposal instruction for India",
-  "upcycling_idea": "Creative, practical DIY reuse/upcycling idea with short steps",
-  "safety_note": "Short health/heat safety tip for this plastic type",
-  "co2_saved_grams": 45
-}
-"""
+{"item_name": "Short name of plastic item", "resin_code": "1 to 7", "resin_name": "Polymer acronym & full name", "recyclable": true, "recycling_instructions": "2-sentence India disposal instruction", "upcycling_idea": "Creative practical DIY reuse idea", "safety_note": "Short health/heat safety tip", "co2_saved_grams": 45}
+If no plastic is present, return valid JSON with resin_code "N/A", resin_name "Non-Plastic Item", recyclable false."""
+
+MODELS_TO_TRY = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"]
 
 @app.get("/")
 def health_check():
@@ -39,24 +48,23 @@ def health_check():
 @app.post("/api/scan")
 async def scan_plastic(file: UploadFile = File(...)):
     if not client:
-        raise HTTPException(status_code=500, detail="GEMINI_API_KEY missing")
+        raise HTTPException(status_code=500, detail="GEMINI_API_KEY missing in backend/.env")
     image_bytes = await file.read()
     mime_type = file.content_type or "image/jpeg"
-    response_text = None
-    last_error = None
+    response_text, last_error = None, None
 
-    for model_name in ["gemini-3.5-flash-lite", "gemini-3.5-flash"]:
+    for model_name in MODELS_TO_TRY:
         for _ in range(2):
             try:
-                res = client.models.generate_content(
-                    model=model_name,
-                    contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime_type), PROMPT],
-                )
+                res = client.models.generate_content(model=model_name, contents=[types.Part.from_bytes(data=image_bytes, mime_type=mime_type), PROMPT])
                 response_text = res.text.strip()
                 break
             except Exception as e:
                 last_error = str(e)
-                time.sleep(1)
+                if "503" in last_error or "UNAVAILABLE" in last_error or "429" in last_error:
+                    time.sleep(1)
+                    continue
+                break
         if response_text:
             break
 
@@ -67,40 +75,34 @@ async def scan_plastic(file: UploadFile = File(...)):
     try:
         data = json.loads(clean_json)
     except Exception:
-        data = {
-            "item_name": "Detected Plastic Item",
-            "resin_code": "1",
-            "resin_name": "PET - Polyethylene Terephthalate",
-            "recyclable": True,
-            "recycling_instructions": "Rinse thoroughly, remove cap/label, crush flat, and hand over to a dry-waste kabadiwala or municipal recycling bin.",
-            "upcycling_idea": "Cut the bottom half to create a self-watering desk herb planter or cable organizer.",
-            "safety_note": "Avoid refilling single-use plastic bottles with hot liquids.",
-            "co2_saved_grams": 45,
-        }
+        data = {"item_name": "Detected Plastic Item", "resin_code": "1", "resin_name": "PET - Polyethylene Terephthalate", "recyclable": True, "recycling_instructions": clean_json[:250], "upcycling_idea": "Clean and repurpose as a planter or desk organizer.", "safety_note": "Avoid heating single-use plastic.", "co2_saved_grams": 45}
 
     db_saved = False
     if supabase:
-        try:
-            supabase.table("scans").insert({
-                "item_name": str(data.get("item_name", "Plastic Item")),
-                "resin_code": str(data.get("resin_code", "1")),
-                "plastic_type": str(data.get("resin_name", "PET")),
-                "recyclable": bool(data.get("recyclable", True)),
-            }).execute()
-            db_saved = True
-        except Exception as e:
-            print("SUPABASE INSERT ERROR:", e)
+        payloads = [
+            {"item_name": str(data.get("item_name", "Plastic")), "resin_code": str(data.get("resin_code", "1")), "plastic_type": str(data.get("resin_name", "PET")), "recyclable": bool(data.get("recyclable", True)), "recycling_instructions": str(data.get("recycling_instructions", "")), "upcycling_idea": str(data.get("upcycling_idea", ""))},
+            {"item_name": str(data.get("item_name", "Plastic")), "resin_code": str(data.get("resin_code", "1")), "resin_name": str(data.get("resin_name", "PET")), "recyclable": bool(data.get("recyclable", True)), "recycling_instructions": str(data.get("recycling_instructions", "")), "upcycling_idea": str(data.get("upcycling_idea", ""))},
+            {"item_name": str(data.get("item_name", "Plastic")), "resin_code": str(data.get("resin_code", "1")), "plastic_type": str(data.get("resin_name", "PET")), "recyclable": bool(data.get("recyclable", True))}
+        ]
+        for p in payloads:
+            try:
+                supabase.table("scans").insert(p).execute()
+                db_saved = True
+                break
+            except Exception as e:
+                print("SUPABASE INSERT TRY:", e)
 
+    save_backup({"id": int(time.time() * 1000), "created_at": datetime.utcnow().isoformat(), **data, "db_saved": db_saved})
     data["db_saved"] = db_saved
     return data
 
 @app.get("/api/scans")
 def get_recent_scans():
-    if not supabase:
-        return {"scans": list()}
-    try:
-        res = supabase.table("scans").select("*").order("created_at", desc=True).limit(10).execute()
-        return {"scans": res.data or list()}
-    except Exception as e:
-        print("SUPABASE SELECT ERROR:", e)
-        return {"scans": list()}
+    if supabase:
+        try:
+            res = supabase.table("scans").select("*").limit(15).execute()
+            if res.data:
+                return {"scans": list(reversed(res.data))}
+        except Exception as e:
+            print("SUPABASE SELECT ERROR:", e)
+    return {"scans": load_backup()}
