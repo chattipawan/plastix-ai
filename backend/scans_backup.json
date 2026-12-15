@@ -1,5 +1,31 @@
 [
   {
+    "id": 1797311461414,
+    "created_at": "2026-12-15T05:11:01.414219",
+    "item_name": "Non-Plastic Item",
+    "resin_code": "N/A",
+    "resin_name": "Non-Plastic Item",
+    "recyclable": false,
+    "recycling_instructions": "This image contains no plastic items. Please ensure you dispose of any generated waste according to local municipality guidelines.",
+    "upcycling_idea": "No item available for upcycling.",
+    "safety_note": "Ensure a clean and safe environment.",
+    "co2_saved_grams": 0,
+    "db_saved": false
+  },
+  {
+    "id": 1797311432139,
+    "created_at": "2026-12-15T05:10:32.139648",
+    "item_name": "Lanyard",
+    "resin_code": "1",
+    "resin_name": "PET (Polyethylene Terephthalate)",
+    "recyclable": true,
+    "recycling_instructions": "Remove any metal clips or hooks attached to the lanyard. Dispose of the fabric strap in dry waste or drop it off at textile recycling centers in India.",
+    "upcycling_idea": "Use the durable fabric strap as a handy strap for keys, ID cards, or as ties for organizing cables and plants.",
+    "safety_note": "Ensure no frayed edges cause irritation, and do not use lanyards near rotating machinery where they could catch.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
     "id": 1797310192858,
     "created_at": "2026-12-15T04:49:52.858400",
     "item_name": "PVC ID Card",
