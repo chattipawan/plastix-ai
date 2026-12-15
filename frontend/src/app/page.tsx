@@ -1,4 +1,4 @@
-"use client";
+ï»¿"use client";
 import React, { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { ScanLine, Upload, Recycle, AlertTriangle, Sparkles, MapPin, ShieldAlert, Leaf, CheckCircle2, XCircle, Loader2, Camera, Video, VideoOff, Download, BookOpen, X, Sprout, Trees } from "lucide-react";
@@ -18,31 +18,12 @@ function EcoTerrarium({ scanCount, totalCo2, onDemoBoost }: { scanCount: number;
   let stage = 0;
   let stageTitle = "Stage 0: Virgin Eco-Sand";
   let nextGoal = 10;
-  let stageDesc = "Scan plastics to enrich the soil. Reach 10 scans to plant your first glowing seed!";
+  let stageDesc = `${10 - scanCount} more scans to unlock your Glowing Neon Seed!`;
 
-  if (scanCount >= 100) {
-    stage = 4;
-    stageTitle = "Stage 4: Full Neon Canopy Tree (100+ Scans)";
-    nextGoal = 100;
-    stageDesc = "Maximum Impact! Your plastic diversion has grown a full carbon-absorbing Neon Tree.";
-  } else if (scanCount >= 50) {
-    stage = 3;
-    stageTitle = "Stage 3: Thriving Eco-Plant (50+ Scans)";
-    nextGoal = 100;
-    stageDesc = `${100 - scanCount} more scans to evolve into a Full Neon Tree!`;
-  } else if (scanCount >= 25) {
-    stage = 2;
-    stageTitle = "Stage 2: Tiny 2-Leaf Sprout (25+ Scans)";
-    nextGoal = 50;
-    stageDesc = `${50 - scanCount} more scans to grow into a Big Branching Plant!`;
-  } else if (scanCount >= 10) {
-    stage = 1;
-    stageTitle = "Stage 1: Germinating Neon Seed (10+ Scans)";
-    nextGoal = 25;
-    stageDesc = `${25 - scanCount} more scans to sprout your first two leaves!`;
-  } else {
-    stageDesc = `${10 - scanCount} more scans to unlock your Glowing Neon Seed!`;
-  }
+  if (scanCount >= 100) { stage = 4; stageTitle = "Stage 4: Full Neon Canopy Tree (100+ Scans)"; nextGoal = 100; stageDesc = "Maximum Impact! Your plastic diversion has grown a full carbon-absorbing Neon Tree."; }
+  else if (scanCount >= 50) { stage = 3; stageTitle = "Stage 3: Thriving Eco-Plant (50+ Scans)"; nextGoal = 100; stageDesc = `${100 - scanCount} more scans to evolve into a Full Neon Tree!`; }
+  else if (scanCount >= 25) { stage = 2; stageTitle = "Stage 2: Tiny 2-Leaf Sprout (25+ Scans)"; nextGoal = 50; stageDesc = `${50 - scanCount} more scans to grow into a Big Branching Plant!`; }
+  else if (scanCount >= 10) { stage = 1; stageTitle = "Stage 1: Germinating Neon Seed (10+ Scans)"; nextGoal = 25; stageDesc = `${25 - scanCount} more scans to sprout your first two leaves!`; }
 
   const progressPct = stage === 4 ? 100 : Math.min(100, Math.round((scanCount / nextGoal) * 100));
 
@@ -53,27 +34,13 @@ function EcoTerrarium({ scanCount, totalCo2, onDemoBoost }: { scanCount: number;
         e("h3", { className: "text-sm font-black tracking-wide text-white uppercase" }, "Living Eco-Growth Terrarium")
       ),
       e("div", { className: "flex items-center gap-2" },
-        e("button", {
-          type: "button",
-          onClick: onDemoBoost,
-          title: "Preview next growth milestone for live demo",
-          className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 hover:bg-[#39FF14]/20 border border-[#39FF14]/35 text-[#39FF14] cursor-pointer transition"
-        }, "+ Preview Next Stage"),
-        e("span", { className: "text-xs font-mono font-bold text-[#39FF14] bg-[#39FF14]/15 px-3 py-1 rounded-full border border-[#39FF14]/40" },
-          `${scanCount} Scans • ${totalCo2}g CO2`
-        )
+        e("button", { type: "button", onClick: onDemoBoost, className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 hover:bg-[#39FF14]/20 border border-[#39FF14]/35 text-[#39FF14] cursor-pointer transition" }, "+ Preview Next Stage"),
+        e("span", { className: "text-xs font-mono font-bold text-[#39FF14] bg-[#39FF14]/15 px-3 py-1 rounded-full border border-[#39FF14]/40" }, `${scanCount} Scans | ${totalCo2}g CO2`)
       )
     ),
-
-    // Interactive SVG Terrarium Canvas
     e("div", { className: "relative h-52 rounded-2xl bg-gradient-to-b from-[#020c06] via-[#04180c] to-[#082412] border border-[#39FF14]/30 flex items-end justify-center overflow-hidden" },
-      // Ambient stars / fireflies
       e("div", { className: "absolute top-4 left-8 w-1.5 h-1.5 rounded-full bg-[#39FF14] animate-ping" }),
       e("div", { className: "absolute top-8 right-12 w-2 h-2 rounded-full bg-[#39FF14]/70 animate-pulse" }),
-      stage >= 3 && e("div", { className: "absolute top-12 left-1/4 w-1.5 h-1.5 rounded-full bg-amber-300 animate-bounce" }),
-      stage >= 4 && e("div", { className: "absolute top-6 right-1/3 w-2 h-2 rounded-full bg-amber-300 animate-ping" }),
-
-      // Milestone badges top-left
       e("div", { className: "absolute top-3 left-3 flex flex-wrap gap-1.5 text-[10px] font-mono" },
         e("span", { className: "px-2 py-0.5 rounded bg-[#39FF14]/20 text-[#39FF14] border border-[#39FF14]/40" }, "0: Sand"),
         e("span", { className: `px-2 py-0.5 rounded border ${scanCount >= 10 ? "bg-[#39FF14] text-[#020804] font-bold border-[#39FF14]" : "bg-black/40 text-emerald-200/40 border-white/10"}` }, "10: Seed"),
@@ -81,289 +48,214 @@ function EcoTerrarium({ scanCount, totalCo2, onDemoBoost }: { scanCount: number;
         e("span", { className: `px-2 py-0.5 rounded border ${scanCount >= 50 ? "bg-[#39FF14] text-[#020804] font-bold border-[#39FF14]" : "bg-black/40 text-emerald-200/40 border-white/10"}` }, "50: Plant"),
         e("span", { className: `px-2 py-0.5 rounded border ${scanCount >= 100 ? "bg-[#39FF14] text-[#020804] font-bold border-[#39FF14]" : "bg-black/40 text-emerald-200/40 border-white/10"}` }, "100: Tree")
       ),
-
-      // Custom SVG Evolution Graphic
       e("svg", { viewBox: "0 0 360 180", className: "w-full h-full max-w-md" },
-        e("defs", null,
-          e("radialGradient", { id: "sandGrad", cx: "50%", cy: "50%", r: "50%" },
-            e("stop", { offset: "0%", stopColor: "#d4a359" }),
-            e("stop", { offset: "100%", stopColor: "#6b4c1e" })
-          ),
-          e("filter", { id: "neonBlur" },
-            e("feGaussianBlur", { stdDeviation: "3", result: "coloredBlur" }),
-            e("feMerge", null,
-              e("feMergeNode", { in: "coloredBlur" }),
-              e("feMergeNode", { in: "SourceGraphic" })
-            )
-          )
-        ),
-
-        // STAGE 4: Full Neon Tree (100+ scans)
-        stage === 4 && e("g", { filter: "url(#neonBlur)" },
+        e("defs", null, e("radialGradient", { id: "sandGrad", cx: "50%", cy: "50%", r: "50%" }, e("stop", { offset: "0%", stopColor: "#d4a359" }), e("stop", { offset: "100%", stopColor: "#6b4c1e" }))),
+        stage === 4 && e("g", null,
           e("path", { d: "M172 145 Q175 105 168 72 L192 72 Q185 105 188 145 Z", fill: "#5c3a18" }),
-          e("path", { d: "M175 95 L145 72 M185 90 L215 68", stroke: "#5c3a18", strokeWidth: "5", strokeLinecap: "round" }),
-          e("circle", { cx: "180", cy: "55", r: "42", fill: "#15803d", opacity: "0.9" }),
-          e("circle", { cx: "145", cy: "68", r: "30", fill: "#22c55e", opacity: "0.9" }),
-          e("circle", { cx: "215", cy: "68", r: "30", fill: "#22c55e", opacity: "0.9" }),
-          e("circle", { cx: "180", cy: "42", r: "28", fill: "#39FF14", opacity: "0.85" }),
+          e("circle", { cx: "180", cy: "55", r: "42", fill: "#15803d" }),
+          e("circle", { cx: "145", cy: "68", r: "30", fill: "#22c55e" }),
+          e("circle", { cx: "215", cy: "68", r: "30", fill: "#22c55e" }),
+          e("circle", { cx: "180", cy: "42", r: "28", fill: "#39FF14" }),
           e("circle", { cx: "155", cy: "55", r: "4", fill: "#fde047" }),
-          e("circle", { cx: "205", cy: "58", r: "4", fill: "#fde047" }),
-          e("circle", { cx: "180", cy: "32", r: "4.5", fill: "#fde047" })
+          e("circle", { cx: "205", cy: "58", r: "4", fill: "#fde047" })
         ),
-
-        // STAGE 3: Big Branching Plant (50-99 scans)
-        stage === 3 && e("g", { filter: "url(#neonBlur)" },
-          e("path", { d: "M180 145 Q180 105 180 65", stroke: "#39FF14", strokeWidth: "6", strokeLinecap: "round", fill: "none" }),
+        stage === 3 && e("g", null,
+          e("path", { d: "M180 145 L180 65", stroke: "#39FF14", strokeWidth: "6", strokeLinecap: "round" }),
           e("path", { d: "M180 120 Q145 108 135 88 Q162 90 180 112", fill: "#39FF14" }),
           e("path", { d: "M180 115 Q215 102 225 82 Q198 85 180 108", fill: "#22c55e" }),
           e("path", { d: "M180 92 Q148 75 142 54 Q168 60 180 85", fill: "#39FF14" }),
-          e("path", { d: "M180 88 Q212 70 218 50 Q192 58 180 82", fill: "#22c55e" }),
-          e("ellipse", { cx: "180", cy: "52", rx: "12", ry: "18", fill: "#39FF14" })
+          e("path", { d: "M180 88 Q212 70 218 50 Q192 58 180 82", fill: "#22c55e" })
         ),
-
-        // STAGE 2: Tiny Plant with Two Leaves (25-49 scans)
-        stage === 2 && e("g", { filter: "url(#neonBlur)" },
-          e("path", { d: "M180 145 Q180 120 180 102", stroke: "#39FF14", strokeWidth: "4.5", strokeLinecap: "round", fill: "none" }),
+        stage === 2 && e("g", null,
+          e("path", { d: "M180 145 L180 102", stroke: "#39FF14", strokeWidth: "4.5", strokeLinecap: "round" }),
           e("path", { d: "M180 112 Q152 98 148 84 Q170 86 180 108", fill: "#39FF14" }),
           e("path", { d: "M180 112 Q208 98 212 84 Q190 86 180 108", fill: "#39FF14" })
         ),
-
-        // STAGE 1: Glowing Neon Seed in Sand (10-24 scans)
-        stage === 1 && e("g", { filter: "url(#neonBlur)" },
+        stage === 1 && e("g", null,
           e("ellipse", { cx: "180", cy: "136", rx: "11", ry: "7", fill: "#39FF14" }),
-          e("path", { d: "M180 129 Q184 121 189 123", stroke: "#39FF14", strokeWidth: "2.5", fill: "none", strokeLinecap: "round" })
+          e("path", { d: "M180 129 Q184 121 189 123", stroke: "#39FF14", strokeWidth: "2.5", fill: "none" })
         ),
-
-        // BASE SAND MOUND (Always visible, enriched as stages grow)
-        e("path", { d: "M40 180 Q180 112 320 180 Z", fill: "url(#sandGrad)" }),
-        e("path", { d: "M85 162 Q180 126 275 162", stroke: "#39FF14", strokeWidth: "1.5", strokeOpacity: "0.45", fill: "none", strokeDasharray: "4 4" })
+        e("path", { d: "M40 180 Q180 112 320 180 Z", fill: "url(#sandGrad)" })
       )
     ),
-
-    // Stage Title & Progress Bar
     e("div", { className: "space-y-2" },
       e("div", { className: "flex items-center justify-between text-xs" },
         e("span", { className: "font-bold text-[#39FF14]" }, stageTitle),
         e("span", { className: "font-mono text-emerald-200/80" }, stage === 4 ? "MAX LEVEL" : `${scanCount} / ${nextGoal} Scans`)
       ),
       e("div", { className: "w-full h-2.5 rounded-full bg-black/60 border border-[#39FF14]/25 overflow-hidden" },
-        e("div", {className: "h-full bg-gradient-to-r from-emerald-500 to-[#39FF14] transition-all duration-500 neon-glow",
-style: { width: `${progressPct}%` }
-})
-),
-e("p", { className: "text-[11px] text-emerald-200/70" }, stageDesc)
-)
-);
+        e("div", { className: "h-full bg-gradient-to-r from-emerald-500 to-[#39FF14] transition-all duration-500 neon-glow", style: { width: `${progressPct}%` } })
+      ),
+      e("p", { className: "text-[11px] text-emerald-200/70" }, stageDesc)
+    )
+  );
 }
-
 export default function PlastixAIApp() {
-const [selectedFile, setSelectedFile] = useState<File | null>(null);
-const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-const [scanning, setScanning] = useState(false);
-const [cameraOpen, setCameraOpen] = useState(false);
-const [showGuide, setShowGuide] = useState(false);
-const [backendOnline, setBackendOnline] = useState(false);
-const [demoBonusScans, setDemoBonusScans] = useState(0);
-const [gpsCoords, setGpsCoords] = useState("17.9426,83.4217");
-const [gpsStatus, setGpsStatus] = useState("Bhogapuram / Vizag Hub Ready");
-const [result, setResult] = useState<any>(null);
-const [history, setHistory] = useState<any[]>([]);
-const [error, setError] = useState<string | null>(null);
-const fileInputRef = useRef<HTMLInputElement>(null);
-const videoRef = useRef<HTMLVideoElement>(null);
-const streamRef = useRef<MediaStream | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
+  const [backendOnline, setBackendOnline] = useState(false);
+  const [demoBonusScans, setDemoBonusScans] = useState(0);
+  const [gpsCoords, setGpsCoords] = useState("17.9426,83.4217");
+  const [gpsStatus, setGpsStatus] = useState("Bhogapuram / Vizag Hub Ready");
+  const [result, setResult] = useState<any>(null);
+  const [history, setHistory] = useState<any[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
-const fetchHistory = async () => {
-try {
-const host = "http://127.0.0.1:" + "8000";
-const res = await fetch(host + "/api/scans");
-if (res.ok) {
-const data = await res.json();
-setHistory(data.scans || []);
-setBackendOnline(true);
-} else {
-setBackendOnline(false);
-}
-} catch {
-setBackendOnline(false);
-}
-};
+  const fetchHistory = async () => {
+    try {
+      const host = "http://127.0.0.1:" + "8000";
+      const res = await fetch(host + "/api/scans");
+      if (res.ok) { const data = await res.json(); setHistory(data.scans || []); setBackendOnline(true); }
+      else { setBackendOnline(false); }
+    } catch { setBackendOnline(false); }
+  };
 
-useEffect(() => {
-fetchHistory();
-const interval = setInterval(fetchHistory, 4000);
-if (typeof navigator !== "undefined" && navigator.geolocation) {
-navigator.geolocation.getCurrentPosition(
-(pos) => {
-const c = pos.coords.latitude.toFixed(4) + "," + pos.coords.longitude.toFixed(4);
-setGpsCoords(c);
-setGpsStatus("GPS Locked: " + c);
-},
-() => setGpsStatus("Regional Hub Active (Click Open Live Map)")
-);
-}
-return () => {
-clearInterval(interval);
-stopCamera();
-};
-}, []);
+  useEffect(() => {
+    fetchHistory();
+    const interval = setInterval(fetchHistory, 4000);
+    if (typeof navigator !== "undefined" && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { const c = pos.coords.latitude.toFixed(4) + "," + pos.coords.longitude.toFixed(4); setGpsCoords(c); setGpsStatus("GPS Locked: " + c); },
+        () => setGpsStatus("Regional Hub Active (Click Open Live Map)")
+      );
+    }
+    return () => { clearInterval(interval); stopCamera(); };
+  }, []);
 
-const openLiveMap = () => {
-const mapsPrefix = "https://www." + "google" + ".com/maps/search/plastic+recycling+center/@";
-window.open(mapsPrefix + gpsCoords + ",13z", "_blank", "noopener,noreferrer");
-};
+  const openLiveMap = () => {
+    const mapsPrefix = "https://www." + "google" + ".com/maps/search/plastic+recycling+center/@";
+    window.open(mapsPrefix + gpsCoords + ",13z", "_blank", "noopener,noreferrer");
+  };
 
-const downloadReport = () => {
-if (!result) return;
-const text = [
-"=== PLASTIX AI (PS-34) SUSTAINABILITY SCAN REPORT ===",
-"Item Detected : " + result.item_name,
-"Resin Code    : #" + result.resin_code + " (" + (result.resin_name || result.plastic_type) + ")",
-"Recyclable    : " + (result.recyclable ? "YES - Standard Recyclable Stream" : "SPECIAL DISPOSAL REQUIRED"),
-"CO2 Offset    : ~" + (result.co2_saved_grams || 45) + "g CO2",
-"",
-"[RECYCLING PROTOCOL]",
-result.recycling_instructions,
-"",
-"[DIY UPCYCLING BLUEPRINT]",
-result.upcycling_idea,
-"",
-"[POLYMER SAFETY NOTE]",
-result.safety_note || "Rinse clean before disposal."
-].join("\n");
-const blob = new Blob([text], { type: "text/plain" });
-const a = document.createElement("a");
-a.href = URL.createObjectURL(blob);
-a.download = "PlastixAI-Report-Code-" + result.resin_code + ".txt";
-a.click();
-};
+  const downloadReport = () => {
+    if (!result) return;
+    const text = ["=== PLASTIX AI (PS-34) SUSTAINABILITY SCAN REPORT ===", "Item: " + result.item_name, "Resin Code: #" + result.resin_code + " (" + (result.resin_name || result.plastic_type) + ")", "Recyclable: " + (result.recyclable ? "YES" : "SPECIAL DISPOSAL"), "", "[RECYCLING PROTOCOL]", result.recycling_instructions, "", "[DIY UPCYCLING BLUEPRINT]", result.upcycling_idea].join("\n");
+    const blob = new Blob([text], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "PlastixAI-Report-Code-" + result.resin_code + ".txt";
+    a.click();
+  };
 
-const startCamera = async () => {
-setError(null); setResult(null);
-try {
-const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-streamRef.current = stream;
-setCameraOpen(true);
-setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = stream; }, 100);
-} catch { setError("Camera blocked or unavailable. Allow camera permissions or upload a photo."); }
-};
+  const startCamera = async () => {
+    setError(null); setResult(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      streamRef.current = stream; setCameraOpen(true);
+      setTimeout(() => { if (videoRef.current) videoRef.current.srcObject = stream; }, 100);
+    } catch { setError("Camera blocked or unavailable. Allow camera permissions or upload a photo."); }
+  };
 
-const stopCamera = () => {
-if (streamRef.current) { streamRef.current.getTracks().forEach((t) => t.stop()); streamRef.current = null; }
-setCameraOpen(false);
-};
+  const stopCamera = () => {
+    if (streamRef.current) { streamRef.current.getTracks().forEach((t) => t.stop()); streamRef.current = null; }
+    setCameraOpen(false);
+  };
 
-const capturePhoto = () => {
-const video = videoRef.current;
-if (!video) return;
-const canvas = document.createElement("canvas");
-canvas.width = video.videoWidth || 640;
-canvas.height = video.videoHeight || 480;
-const ctx = canvas.getContext("2d");
-if (!ctx) return;
-ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-canvas.toBlob((blob) => {
-if (!blob) return;
-const file = new File([blob], "webcam-scan.jpg", { type: "image/jpeg" });
-setSelectedFile(file);
-setPreviewUrl(URL.createObjectURL(file));
-stopCamera();
-}, "image/jpeg", 0.92);
-};
+  const capturePhoto = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const file = new File([blob], "webcam-scan.jpg", { type: "image/jpeg" });
+      setSelectedFile(file); setPreviewUrl(URL.createObjectURL(file)); stopCamera();
+    }, "image/jpeg", 0.92);
+  };
 
-const handleFile = (f: File) => {
-stopCamera(); setSelectedFile(f); setPreviewUrl(URL.createObjectURL(f)); setResult(null); setError(null);
-};
+  const handleFile = (f: File) => { stopCamera(); setSelectedFile(f); setPreviewUrl(URL.createObjectURL(f)); setResult(null); setError(null); };
 
-const handleScan = async () => {
-if (!selectedFile) return;
-setScanning(true); setError(null);
-try {
-const fd = new FormData();
-fd.append("file", selectedFile);
-const host = "http://127.0.0.1:" + "8000";
-const res = await fetch(host + "/api/scan", { method: "POST", body: fd });
-if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Scan failed"); }
-const data = await res.json();
-setResult(data);
-fetchHistory();
-} catch (err: any) {
-setError(err.message || "Failed to connect to backend");
-} finally { setScanning(false); }
-};
+  const handleScan = async () => {
+    if (!selectedFile) return;
+    setScanning(true); setError(null);
+    try {
+      const fd = new FormData(); fd.append("file", selectedFile);
+      const host = "http://127.0.0.1:" + "8000";
+      const res = await fetch(host + "/api/scan", { method: "POST", body: fd });
+      if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Scan failed"); }
+      const data = await res.json(); setResult(data); fetchHistory();
+    } catch (err: any) { setError(err.message || "Failed to connect to backend"); }
+    finally { setScanning(false); }
+  };
 
-const handleDemoBoost = () => {
-const total = history.length + demoBonusScans;
-if (total < 10) setDemoBonusScans(10 - history.length);
-else if (total < 25) setDemoBonusScans(25 - history.length);
-else if (total < 50) setDemoBonusScans(50 - history.length);
-else if (total < 100) setDemoBonusScans(100 - history.length);
-else setDemoBonusScans(0);
-};
+  const handleDemoBoost = () => {
+    const total = history.length + demoBonusScans;
+    if (total < 10) setDemoBonusScans(10 - history.length);
+    else if (total < 25) setDemoBonusScans(25 - history.length);
+    else if (total < 50) setDemoBonusScans(50 - history.length);
+    else if (total < 100) setDemoBonusScans(100 - history.length);
+    else setDemoBonusScans(0);
+  };
 
-const effectiveScans = history.length + demoBonusScans;
-const totalCo2 = effectiveScans * 45;
-const e = React.createElement;
+  const effectiveScans = history.length + demoBonusScans;
+  const totalCo2 = effectiveScans * 45;
+  const e = React.createElement;
 
-return e("div", { className: "min-h-screen bg-[#020804] text-emerald-50 relative overflow-x-hidden" },
-e("div", { className: "fixed inset-0 pointer-events-none" },
-e("div", { className: "absolute top-[-12%] left-[-8%] w-[540px] h-[540px] bg-[#39FF14]/15 rounded-full blur-[140px]" }),
-e("div", { className: "absolute bottom-[-12%] right-[-8%] w-[540px] h-[540px] bg-[#00FF66]/12 rounded-full blur-[140px]" }),
-e("div", { className: "absolute inset-0 opacity-[0.07]", style: { backgroundImage: "linear-gradient(to right, #39FF14 1px, transparent 1px), linear-gradient(to bottom, #39FF14 1px, transparent 1px)", backgroundSize: "44px 44px" } })
-),
-showGuide && e("div", { className: "fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" },
-e("div", { className: "neon-glass rounded-3xl max-w-3xl w-full p-6 md:p-8 max-h-[85vh] overflow-y-auto space-y-4" },
-e("div", { className: "flex items-center justify-between border-b border-[#39FF14]/25 pb-4" },
-e("h3", { className: "text-lg font-black text-[#39FF14] flex items-center gap-2" }, e(BookOpen, { className: "w-5 h-5" }), "Resin Identification Code (#1-#7) Encyclopedia"),
-e("button", { onClick: () => setShowGuide(false), className: "p-1.5 rounded-lg bg-white/10 hover:bg-[#39FF14]/20 text-white cursor-pointer" }, e(X, { className: "w-4 h-4" }))
-),
-e("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
-RESIN_GUIDE.map((g) => e("div", { key: g.code, className: "p-3.5 rounded-2xl neon-glass-card space-y-1" },
-e("div", { className: "flex items-center gap-2" },
-e("span", { className: "px-2 py-0.5 rounded bg-[#39FF14] text-[#020804] font-black text-xs" }, "#" + g.code + " " + g.short),
-e("span", { className: "text-xs font-bold text-white" }, g.name)
-),
-e("p", { className: "text-[11px] text-emerald-200/80" }, "Safety: " + g.safe),
-e("p", { className: "text-[11px] text-[#39FF14]/90" }, "Recycling: " + g.recycle)
-))
-)
-)
-),
-e("header", { className: "relative z-10 border-b border-[#39FF14]/25 bg-[#030d06]/75 backdrop-blur-2xl" },
-e("div", { className: "max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4" },
-e("div", { className: "flex items-center gap-3" },
-e("div", { className: "w-11 h-11 rounded-2xl bg-[#39FF14] flex items-center justify-center neon-glow" }, e(Recycle, { className: "w-6 h-6 text-[#020804] stroke-[2.5]" })),
-e("div", null,
-e("div", { className: "flex items-center gap-2.5" },
-e("h1", { className: "text-xl font-black tracking-wider text-[#39FF14] neon-text-glow" }, "PLASTIX AI"),
-e("span", { className: "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#39FF14]/15 text-[#39FF14] border border-[#39FF14]/40" }, "PS-34")
-),
-e("p", { className: "text-xs text-emerald-200/70" }, "Neon Polymer Vision & Circular Waste Intelligence")
-)
-),
-e("div", { className: "flex flex-wrap items-center gap-3 text-xs" },
-e("button", { onClick: () => setShowGuide(true), className: "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/45 text-[#39FF14] font-bold cursor-pointer transition" }, e(BookOpen, { className: "w-3.5 h-3.5" }), "Resin #1-#7 Guide"),
-e("div", { className: "flex items-center gap-2 px-3.5 py-1.5 rounded-full neon-glass-card" },
-e("span", { className: `w-2 h-2 rounded-full ${backendOnline ? "bg-[#39FF14] animate-pulse" : "bg-amber-400"}` }),
-e("span", { className: backendOnline ? "text-[#39FF14] font-bold" : "text-amber-300" }, backendOnline ? "AI Server: Online" : "AI Server: Connecting...")
-)
-)
-)
-),
-e("main", { className: "relative z-10 max-w-7xl mx-auto px-6 py-8" },
-e("div", { className: "text-center max-w-3xl mx-auto mb-8" },
-e("div", { className: "inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/35 text-[#39FF14] text-xs font-semibold mb-3" }, e(Sparkles, { className: "w-3.5 h-3.5" }), "Next-Gen Sustainable Polymer Scanner"),
-e("h2", { className: "text-3xl md:text-5xl font-black tracking-tight mb-2 text-white" }, "Scan Any Plastic. ", e("span", { className: "text-[#39FF14] neon-text-glow" }, "Decode Its Future.")),
-e("p", { className: "text-emerald-100/70 text-sm" }, "Instant Resin Code (#1-#7) detection, Indian recycling protocols, DIY upcycling blueprints, and live GPS drop-off routing.")
-),
-e("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" },
-e("div", { className: "lg:col-span-5 neon-glass rounded-3xl p-6" },
-e("div", { className: "flex items-center justify-between mb-4 gap-2" },
+  return e("div", { className: "min-h-screen bg-[#020804] text-emerald-50 relative overflow-x-hidden" },
+    e("div", { className: "fixed inset-0 pointer-events-none" },
+      e("div", { className: "absolute top-[-12%] left-[-8%] w-[540px] h-[540px] bg-[#39FF14]/15 rounded-full blur-[140px]" }),
+      e("div", { className: "absolute bottom-[-12%] right-[-8%] w-[540px] h-[540px] bg-[#00FF66]/12 rounded-full blur-[140px]" })
+    ),
+    showGuide && e("div", { className: "fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" },
+      e("div", { className: "neon-glass rounded-3xl max-w-3xl w-full p-6 md:p-8 max-h-[85vh] overflow-y-auto space-y-4" },
+        e("div", { className: "flex items-center justify-between border-b border-[#39FF14]/25 pb-4" },
+          e("h3", { className: "text-lg font-black text-[#39FF14] flex items-center gap-2" }, e(BookOpen, { className: "w-5 h-5" }), "Resin Identification Code (#1-#7) Encyclopedia"),
+          e("button", { onClick: () => setShowGuide(false), className: "p-1.5 rounded-lg bg-white/10 hover:bg-[#39FF14]/20 text-white cursor-pointer" }, e(X, { className: "w-4 h-4" }))
+        ),
+        e("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3" },
+          RESIN_GUIDE.map((g) => e("div", { key: g.code, className: "p-3.5 rounded-2xl neon-glass-card space-y-1" },
+            e("div", { className: "flex items-center gap-2" },
+              e("span", { className: "px-2 py-0.5 rounded bg-[#39FF14] text-[#020804] font-black text-xs" }, "#" + g.code + " " + g.short),
+              e("span", { className: "text-xs font-bold text-white" }, g.name)
+            ),
+            e("p", { className: "text-[11px] text-emerald-200/80" }, "Safety: " + g.safe),
+            e("p", { className: "text-[11px] text-[#39FF14]/90" }, "Recycling: " + g.recycle)
+          ))
+        )
+      )
+    ),
+    e("header", { className: "relative z-10 border-b border-[#39FF14]/25 bg-[#030d06]/75 backdrop-blur-2xl" },
+      e("div", { className: "max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4" },
+        e("div", { className: "flex items-center gap-3" },
+          e("div", { className: "w-11 h-11 rounded-2xl bg-[#39FF14] flex items-center justify-center neon-glow" }, e(Recycle, { className: "w-6 h-6 text-[#020804] stroke-[2.5]" })),
+          e("div", null,
+            e("div", { className: "flex items-center gap-2.5" },
+              e("h1", { className: "text-xl font-black tracking-wider text-[#39FF14] neon-text-glow" }, "PLASTIX AI"),
+              e("span", { className: "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#39FF14]/15 text-[#39FF14] border border-[#39FF14]/40" }, "PS-34")
+            ),
+            e("p", { className: "text-xs text-emerald-200/70" }, "Neon Polymer Vision & Circular Waste Intelligence")
+          )
+        ),
+        e("div", { className: "flex flex-wrap items-center gap-3 text-xs" },
+          e("button", { onClick: () => setShowGuide(true), className: "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/45 text-[#39FF14] font-bold cursor-pointer transition" }, e(BookOpen, { className: "w-3.5 h-3.5" }), "Resin #1-#7 Guide"),
+          e("div", { className: "flex items-center gap-2 px-3.5 py-1.5 rounded-full neon-glass-card" },
+            e("span", { className: `w-2 h-2 rounded-full ${backendOnline ? "bg-[#39FF14] animate-pulse" : "bg-amber-400"}` }),
+            e("span", { className: backendOnline ? "text-[#39FF14] font-bold" : "text-amber-300" }, backendOnline ? "AI Server: Online" : "AI Server: Connecting...")
+          )
+        )
+      )
+    ),
+    e("main", { className: "relative z-10 max-w-7xl mx-auto px-6 py-8" },
+      e("div", { className: "text-center max-w-3xl mx-auto mb-8" },
+        e("div", { className: "inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#39FF14]/10 border border-[#39FF14]/35 text-[#39FF14] text-xs font-semibold mb-3" }, e(Sparkles, { className: "w-3.5 h-3.5" }), "Next-Gen Sustainable Polymer Scanner"),
+        e("h2", { className: "text-3xl md:text-5xl font-black tracking-tight mb-2 text-white" }, "Scan Any Plastic. ", e("span", { className: "text-[#39FF14] neon-text-glow" }, "Decode Its Future.")),
+        e("p", { className: "text-emerald-100/70 text-sm" }, "Instant Resin Code (#1-#7) detection, Indian recycling protocols, DIY upcycling blueprints, and live GPS drop-off routing.")
+      ),
+      e("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-8 items-start" },
+        e("div", { className: "lg:col-span-5 neon-glass rounded-3xl p-6" },
+          e("div", { className: "flex items-center justify-between mb-4 gap-2" },
 e("span", { className: "text-xs font-mono uppercase tracking-wider text-[#39FF14] flex items-center gap-2 font-bold" }, e(ScanLine, { className: "w-4 h-4" }), "Optical Polymer Scanner"),
 e("div", { className: "flex items-center gap-2" },
-!cameraOpen
-? e("button", { onClick: startCamera, className: "px-3 py-1 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/45 text-[#39FF14] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition" }, e(Video, { className: "w-3.5 h-3.5" }), "Live Cam")
-: e("button", { onClick: stopCamera, className: "px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition" }, e(VideoOff, { className: "w-3.5 h-3.5" }), "Close Cam"),
+!cameraOpen ? e("button", { onClick: startCamera, className: "px-3 py-1 rounded-lg bg-[#39FF14]/15 hover:bg-[#39FF14]/25 border border-[#39FF14]/45 text-[#39FF14] text-xs font-bold flex items-center gap-1.5 cursor-pointer transition" }, e(Video, { className: "w-3.5 h-3.5" }), "Live Cam") : e("button", { onClick: stopCamera, className: "px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer transition" }, e(VideoOff, { className: "w-3.5 h-3.5" }), "Close Cam"),
 (selectedFile || previewUrl) && e("button", { onClick: () => { stopCamera(); setSelectedFile(null); setPreviewUrl(null); setResult(null); }, className: "text-xs text-emerald-300/70 hover:text-[#39FF14] cursor-pointer" }, "Reset")
 )
 ),
