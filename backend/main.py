@@ -96,20 +96,46 @@ async def scan_plastic(file: UploadFile = File(...)):
     data["db_saved"] = db_saved
     return data
 
+RESET_FILE = "reset_state.json"
+
+def get_sb_offset() -> int:
+    if os.path.exists(RESET_FILE):
+        try:
+            with open(RESET_FILE, "r", encoding="utf-8") as f:
+                return int(json.load(f).get("sb_offset", 0))
+        except Exception:
+            return 0
+    return 0
+
 @app.get("/api/scans")
 def get_recent_scans():
+    backup = load_backup()
+    sb_count = 0
     if supabase:
         try:
-            res = supabase.table("scans").select("*").limit(15).execute()
-            backup = load_backup(); sb_rows = list(reversed(res.data)) if res.data else []; return {"scans": backup if len(backup) >= len(sb_rows) else sb_rows}
-        except Exception as e:
-            print("SUPABASE SELECT ERROR:", e)
-    return {"scans": load_backup()}
-
+            res = supabase.table("scans").select("id").limit(500).execute()
+            sb_count = len(res.data) if res.data else 0
+        except Exception:
+            sb_count = 0
+    net_sb = max(0, sb_count - get_sb_offset())
+    total = max(len(backup), net_sb)
+    if len(backup) >= total:
+        return {"scans": backup}
+    padded = backup + [{"item_name": "Synced Scan", "resin_code": "1", "recyclable": True}] * (total - len(backup))
+    return {"scans": padded}
 
 @app.post("/api/reset")
 def reset_terrarium():
     if os.path.exists(BACKUP_FILE):
         with open(BACKUP_FILE, "w", encoding="utf-8") as f:
             json.dump([], f)
+    sb_count = 0
+    if supabase:
+        try:
+            res = supabase.table("scans").select("id").limit(500).execute()
+            sb_count = len(res.data) if res.data else 0
+        except Exception:
+            sb_count = 0
+    with open(RESET_FILE, "w", encoding="utf-8") as f:
+        json.dump({"sb_offset": sb_count}, f)
     return {"status": "reset", "scans": []}
