@@ -151,7 +151,7 @@ function BioVeinsCanvas() {
       ctx.moveTo(x1, y1);
       ctx.quadraticCurveTo(midX, midY, x2, y2);
       ctx.strokeStyle = `rgba(57, 255, 20, ${alpha})`;
-      ctx.lineWidth = depth * 0.65;
+      ctx.shadowColor = "#39FF14"; ctx.shadowBlur = 14; ctx.lineWidth = depth * 2.3; ctx.lineCap = "round";
       ctx.stroke();
 
       if (depth > 1) {
@@ -169,7 +169,7 @@ function BioVeinsCanvas() {
       ctx.shadowColor = "#39FF14";
       ctx.shadowBlur = 22;
       ctx.strokeStyle = `rgba(57, 255, 20, ${life})`;
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 4.2;
 
       // 3-petal Circular Eco-Leaf / Recycling Constellation
       for (let i = 0; i < 3; i++) {
@@ -203,16 +203,16 @@ function BioVeinsCanvas() {
         const dx = mouse.x - r.x;
         const dy = mouse.y - r.y;
         const dist = Math.hypot(dx, dy);
-        const reach = Math.min(260, Math.max(95, 420 - dist * 0.45));
+        const reach = Math.min(390, Math.max(150, 560 - dist * 0.4));
         const angle = Math.atan2(dy, dx) + Math.sin(tick + r.phase) * 0.12;
         const tipX = r.x + Math.cos(angle) * reach;
         const tipY = r.y + Math.sin(angle) * reach;
 
-        drawBranch(r.x, r.y, tipX, tipY, 3, 0.28);
+        drawBranch(r.x, r.y, tipX, tipY, 4, 0.68);
 
         // Glowing bio-node tip
         ctx.beginPath();
-        ctx.arc(tipX, tipY, 2.2, 0, Math.PI * 2);
+        ctx.arc(tipX, tipY, 4.5, 0, Math.PI * 2);
         ctx.fillStyle = "rgba(57, 255, 20, 0.75)";
         ctx.fill();
       });
@@ -470,6 +470,7 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
 
 
 
