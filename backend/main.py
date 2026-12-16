@@ -8,7 +8,7 @@ from google.genai import types
 from supabase import create_client, Client
 
 load_dotenv()
-app = FastAPI(title="ECOVISION AI API - PS-34")
+app = FastAPI(title="ECCOVISION API - PS-34")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
@@ -139,4 +139,5 @@ def reset_terrarium():
     with open(RESET_FILE, "w", encoding="utf-8") as f:
         json.dump({"sb_offset": sb_count}, f)
     return {"status": "reset", "scans": []}
+
 
