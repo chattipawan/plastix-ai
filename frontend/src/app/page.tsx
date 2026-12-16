@@ -261,7 +261,7 @@ export default function EccoVisionApp() {
 
   const fetchHistory = async () => {
     try {
-      const host = 'https://onrender.com';
+      const host = 'https://ecovision-api-p32f.onrender.com';
       const res = await fetch(host + "/api/scans");
       if (res.ok) { const data = await res.json(); setHistory(data.scans || []); setBackendOnline(true); }
       else { setBackendOnline(false); }
@@ -331,7 +331,7 @@ export default function EccoVisionApp() {
     setScanning(true); setError(null);
     try {
       const fd = new FormData(); fd.append("file", selectedFile);
-      const host = 'https://onrender.com';
+      const host = 'https://ecovision-api-p32f.onrender.com';
       const res = await fetch(host + "/api/scan", { method: "POST", body: fd });
       if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Scan failed"); }
       const data = await res.json(); setResult(data); setHistory((prev) => [data, ...prev]); fetchHistory();
@@ -470,6 +470,7 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
 
 
 
