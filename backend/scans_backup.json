@@ -1,5 +1,18 @@
 [
   {
+    "id": 1797410362213,
+    "created_at": "2026-12-16T08:39:22.213104",
+    "item_name": "Non-Plastic Item",
+    "resin_code": "N/A",
+    "resin_name": "Non-Plastic Item",
+    "recyclable": false,
+    "recycling_instructions": "No plastic item detected in the image to provide recycling instructions. Please provide an image of a plastic object for guidance.",
+    "upcycling_idea": "N/A",
+    "safety_note": "N/A",
+    "co2_saved_grams": 0,
+    "db_saved": false
+  },
+  {
     "id": 1797409754853,
     "created_at": "2026-12-16T08:29:14.853864",
     "item_name": "Phone Case",

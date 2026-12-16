@@ -13,7 +13,7 @@ const RESIN_GUIDE = [
   { code: "7", short: "OTHER", name: "Polycarbonate, Silicone, Multi-layer", safe: "Mixed polymers & MLP chip packets.", recycle: "Send multi-layer packaging to cement co-processing / eco-bricks." }
 ];
 
-function EcoTerrarium({ scanCount, totalCo2, onDemoBoost }: { scanCount: number; totalCo2: number; onDemoBoost: () => void }) {
+function EcoTerrarium({ scanCount, totalCo2, onDemoBoost, onResetPlant }: { scanCount: number; totalCo2: number; onDemoBoost: () => void; onResetPlant: () => void }) {
   const e = React.createElement;
   let stage = 0;
   let stageTitle = "Stage 0: Virgin Eco-Sand";
@@ -34,7 +34,7 @@ function EcoTerrarium({ scanCount, totalCo2, onDemoBoost }: { scanCount: number;
         e("h3", { className: "text-sm font-black tracking-wide text-white uppercase" }, "Living Eco-Growth Terrarium")
       ),
       e("div", { className: "flex items-center gap-2" },
-        e("button", { type: "button", onClick: onDemoBoost, className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 hover:bg-[#39FF14]/20 border border-[#39FF14]/35 text-[#39FF14] cursor-pointer transition" }, "+ Preview Next Stage"),
+        e("button", { type: "button", onClick: onDemoBoost, className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-white/5 hover:bg-[#39FF14]/20 border border-[#39FF14]/35 text-[#39FF14] cursor-pointer transition" }, "+ Preview Next Stage"), e("button", { type: "button", onClick: onResetPlant, title: "Reset plant back to 0: Sand for a fresh demo", className: "text-[10px] font-mono px-2.5 py-1 rounded-full bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 cursor-pointer transition" }, "Reset Plant"),
         e("span", { className: "text-xs font-mono font-bold text-[#39FF14] bg-[#39FF14]/15 px-3 py-1 rounded-full border border-[#39FF14]/40" }, `${scanCount} Scans | ${totalCo2}g CO2`)
       )
     ),
@@ -187,7 +187,7 @@ export default function PlastixAIApp() {
     finally { setScanning(false); }
   };
 
-  const handleDemoBoost = () => {
+  const handleResetPlant = async () => { setDemoBonusScans(0); setHistory([]); try { await fetch("http://127.0.0.1:" + "8000/api/reset", { method: "POST" }); } catch {} }; const handleDemoBoost = () => {
     const total = history.length + demoBonusScans;
     if (total < 10) setDemoBonusScans(10 - history.length);
     else if (total < 25) setDemoBonusScans(25 - history.length);
@@ -312,11 +312,12 @@ e(ScanLine, { className: "w-10 h-10 text-[#39FF14] mx-auto mb-3 animate-pulse" }
 e("h3", { className: "text-base font-bold text-white" }, "Ready for Optical Polymer Analysis"),
 e("p", { className: "text-xs text-emerald-200/70 max-w-md mx-auto mt-1" }, "Click 'Live Cam' or upload any plastic sample on the left to decode its Resin Code (#1-#7) and grow your Eco-Terrarium below.")
 ),
-e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: handleDemoBoost })
+e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: handleDemoBoost, onResetPlant: handleResetPlant })
 )
 )
 )
 );
 }
+
 
 

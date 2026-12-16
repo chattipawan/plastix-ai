@@ -106,3 +106,10 @@ def get_recent_scans():
             print("SUPABASE SELECT ERROR:", e)
     return {"scans": load_backup()}
 
+
+@app.post("/api/reset")
+def reset_terrarium():
+    if os.path.exists(BACKUP_FILE):
+        with open(BACKUP_FILE, "w", encoding="utf-8") as f:
+            json.dump([], f)
+    return {"status": "reset", "scans": []}
