@@ -1,5 +1,57 @@
 [
   {
+    "id": 1797409754853,
+    "created_at": "2026-12-16T08:29:14.853864",
+    "item_name": "Phone Case",
+    "resin_code": "7",
+    "resin_name": "PC Polycarbonate",
+    "recyclable": false,
+    "recycling_instructions": "Most rigid dark-colored phone cases are made of mixed engineering plastics that are not accepted in municipal dry waste streams in India. Please discard this item in your household dry waste bin destined for sanitary landfills.",
+    "upcycling_idea": "Clean it thoroughly and use it as a miniature desk organizer base or a stencil shield for small DIY paint projects.",
+    "safety_note": "Do not burn this case, as burning engineering plastics releases toxic fumes.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
+    "id": 1797409548539,
+    "created_at": "2026-12-16T08:25:48.539924",
+    "item_name": "Mobile Phone Case",
+    "resin_code": "7",
+    "resin_name": "OTHER (Polycarbonate / TPU)",
+    "recyclable": false,
+    "recycling_instructions": "Multi-material phone cases are generally not accepted in standard municipal dry waste streams in India. Drop them off at specialized e-waste collection centers or manufacturer take-back bins.",
+    "upcycling_idea": "Use the sturdy backplate as a miniature desk organizer base or drill a hole to mount it as a keyholder hook.",
+    "safety_note": "Avoid cheap TPU cases that degrade under direct sunlight and high heat, releasing harmful plasticizers.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
+    "id": 1797409508602,
+    "created_at": "2026-12-16T08:25:08.602936",
+    "item_name": "Mobile Phone Case",
+    "resin_code": "7",
+    "resin_name": "OTHER (Polycarbonate / TPU / Silicone)",
+    "recyclable": false,
+    "recycling_instructions": "Most composite phone cases cannot be recycled in standard Indian municipal facilities and must be landfilled. Please check with specialized e-waste or brand take-back programs if available.",
+    "upcycling_idea": "Use the durable back panel as a miniature wall-mounted memo holder or key rack by attaching a small hook.",
+    "safety_note": "Avoid exposing cheap plastic cases to direct prolonged sunlight or heat to prevent toxic leaching.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
+    "id": 1797312943411,
+    "created_at": "2026-12-15T05:35:43.411132",
+    "item_name": "PVC ID Card Holder",
+    "resin_code": "3",
+    "resin_name": "PVC (Polyvinyl Chloride)",
+    "recyclable": false,
+    "recycling_instructions": "PVC cards cannot be accepted in standard municipal dry waste collection in India and must be landfilled. Please check with specialized e-waste or hard plastic recyclers if bulk quantities are available.",
+    "upcycling_idea": "Cut open the plastic sleeve to create miniature guitar picks or use the clear plastic window as a stencil template.",
+    "safety_note": "Do not burn PVC as it releases toxic chlorine gas and harmful dioxins.",
+    "co2_saved_grams": 25,
+    "db_saved": false
+  },
+  {
     "id": 1797312455102,
     "created_at": "2026-12-15T05:27:35.102178",
     "item_name": "Spiral Notebook Cover",

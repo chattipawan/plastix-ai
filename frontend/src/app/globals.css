@@ -1,1 +1,70 @@
-@import "tailwindcss"; @layer utilities { .neon-glass { background: rgba(5,22,12,0.62); backdrop-filter: blur(22px); border: 1px solid rgba(57,255,20,0.35); box-shadow: 0 8px 32px rgba(0,0,0,0.72), inset 0 0 24px rgba(57,255,20,0.08); } .neon-glass-card { background: rgba(3,15,8,0.78); backdrop-filter: blur(16px); border: 1px solid rgba(57,255,20,0.24); } .neon-glow { box-shadow: 0 0 22px rgba(57,255,20,0.55), 0 0 60px rgba(0,255,102,0.2); } .neon-text-glow { text-shadow: 0 0 18px rgba(57,255,20,0.75); } }
+﻿@import "tailwindcss";
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+@keyframes radarSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes borderPulse {
+  0%, 100% { border-color: rgba(57, 255, 20, 0.35); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.72), inset 0 0 24px rgba(57, 255, 20, 0.08); }
+  50% { border-color: rgba(57, 255, 20, 0.75); box-shadow: 0 8px 40px rgba(57, 255, 20, 0.22), inset 0 0 32px rgba(57, 255, 20, 0.16); }
+}
+@keyframes shimmerSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+@layer utilities {
+  .neon-glass {
+    background: rgba(5, 22, 12, 0.62);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(57, 255, 20, 0.38);
+    animation: borderPulse 4s ease-in-out infinite;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .neon-glass:hover {
+    transform: translateY(-3px);
+  }
+  .neon-glass-card {
+    background: rgba(3, 15, 8, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(57, 255, 20, 0.25);
+    transition: all 0.25s ease;
+  }
+  .neon-glass-card:hover {
+    border-color: rgba(57, 255, 20, 0.65);
+    box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+    transform: translateY(-2px);
+  }
+  .neon-glow {
+    box-shadow: 0 0 22px rgba(57, 255, 20, 0.6), 0 0 60px rgba(0, 255, 102, 0.22);
+  }
+  .neon-text-glow {
+    text-shadow: 0 0 18px rgba(57, 255, 20, 0.8), 0 0 36px rgba(57, 255, 20, 0.35);
+  }
+  .animate-float-slow {
+    animation: floatSlow 4.5s ease-in-out infinite;
+  }
+  .animate-radar {
+    animation: radarSpin 8s linear infinite;
+  }
+  .btn-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-shimmer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+    animation: shimmerSweep 2.6s infinite;
+  }
+}

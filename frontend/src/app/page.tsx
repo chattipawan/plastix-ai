@@ -48,7 +48,7 @@ function EcoTerrarium({ scanCount, totalCo2, onDemoBoost }: { scanCount: number;
         e("span", { className: `px-2 py-0.5 rounded border ${scanCount >= 50 ? "bg-[#39FF14] text-[#020804] font-bold border-[#39FF14]" : "bg-black/40 text-emerald-200/40 border-white/10"}` }, "50: Plant"),
         e("span", { className: `px-2 py-0.5 rounded border ${scanCount >= 100 ? "bg-[#39FF14] text-[#020804] font-bold border-[#39FF14]" : "bg-black/40 text-emerald-200/40 border-white/10"}` }, "100: Tree")
       ),
-      e("svg", { viewBox: "0 0 360 180", className: "w-full h-full max-w-md" },
+      e("svg", { viewBox: "0 0 360 180", className: "w-full h-full max-w-md animate-float-slow" },
         e("defs", null, e("radialGradient", { id: "sandGrad", cx: "50%", cy: "50%", r: "50%" }, e("stop", { offset: "0%", stopColor: "#d4a359" }), e("stop", { offset: "100%", stopColor: "#6b4c1e" }))),
         stage === 4 && e("g", null,
           e("path", { d: "M172 145 Q175 105 168 72 L192 72 Q185 105 188 145 Z", fill: "#5c3a18" }),
@@ -203,7 +203,7 @@ export default function PlastixAIApp() {
   return e("div", { className: "min-h-screen bg-[#020804] text-emerald-50 relative overflow-x-hidden" },
     e("div", { className: "fixed inset-0 pointer-events-none" },
       e("div", { className: "absolute top-[-12%] left-[-8%] w-[540px] h-[540px] bg-[#39FF14]/15 rounded-full blur-[140px]" }),
-      e("div", { className: "absolute bottom-[-12%] right-[-8%] w-[540px] h-[540px] bg-[#00FF66]/12 rounded-full blur-[140px]" })
+      e("div", { className: "absolute bottom-[-12%] right-[-8%] w-[540px] h-[540px] bg-[#00FF66]/12 rounded-full blur-[140px]" }), e("div", { className: "absolute inset-0 opacity-[0.09]", style: { backgroundImage: "linear-gradient(to right, #39FF14 1px, transparent 1px), linear-gradient(to bottom, #39FF14 1px, transparent 1px)", backgroundSize: "40px 40px" } }), e("div", { className: "absolute top-1/4 left-1/3 w-2 h-2 rounded-full bg-[#39FF14] animate-ping" }), e("div", { className: "absolute top-2/3 right-1/4 w-2 h-2 rounded-full bg-[#39FF14] animate-pulse" })
     ),
     showGuide && e("div", { className: "fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4" },
       e("div", { className: "neon-glass rounded-3xl max-w-3xl w-full p-6 md:p-8 max-h-[85vh] overflow-y-auto space-y-4" },
@@ -275,7 +275,7 @@ e("p", { className: "text-sm font-bold text-white" }, "Drop image here or click 
 e("p", { className: "text-xs text-emerald-200/60 mt-1" }, "Supports Live Webcam & File Upload")
 )
 ),
-e("button", { onClick: handleScan, disabled: !selectedFile || scanning, className: "mt-4 w-full py-3.5 px-6 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-[#39FF14] text-[#020804] hover:bg-[#52ff33] disabled:opacity-35 transition neon-glow cursor-pointer" },
+e("button", { onClick: handleScan, disabled: !selectedFile || scanning, className: "mt-4 w-full py-3.5 px-6 rounded-xl font-extrabold text-sm flex items-center justify-center gap-2 bg-[#39FF14] text-[#020804] hover:bg-[#52ff33] disabled:opacity-35 transition neon-glow cursor-pointer btn-shimmer" },
 scanning ? [e(Loader2, { key: "l", className: "w-4 h-4 animate-spin" }), "Decoding Polymer Matrix..."] : [e(ScanLine, { key: "s", className: "w-4 h-4 stroke-[2.5]" }), "Scan Plastic & Generate Action Plan"]
 ),
 error && e("div", { className: "mt-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs flex items-start gap-2" }, e(AlertTriangle, { className: "w-4 h-4 shrink-0 mt-0.5" }), e("span", null, error)),
@@ -291,7 +291,7 @@ e("div", { className: "lg:col-span-7 space-y-6" },
 result ? e(motion.div, { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, className: "neon-glass rounded-3xl p-6 md:p-8 space-y-6" },
 e("div", { className: "flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#39FF14]/20" },
 e("div", { className: "flex items-center gap-4" },
-e("div", { className: "w-16 h-16 rounded-2xl bg-[#39FF14] flex flex-col items-center justify-center text-[#020804] font-black neon-glow shrink-0" }, e("span", { className: "text-[10px] uppercase tracking-wider opacity-80" }, "Code"), e("span", { className: "text-2xl leading-none" }, "#" + result.resin_code)),
+e("div", { className: "w-16 h-16 rounded-2xl bg-[#39FF14] flex flex-col items-center justify-center text-[#020804] font-black neon-glow shrink-0 ring-2 ring-[#39FF14]/60 ring-offset-2 ring-offset-[#020804]" }, e("span", { className: "text-[10px] uppercase tracking-wider opacity-80" }, "Code"), e("span", { className: "text-2xl leading-none" }, "#" + result.resin_code)),
 e("div", null, e("h3", { className: "text-xl md:text-2xl font-bold text-white" }, result.item_name), e("p", { className: "text-sm text-[#39FF14] font-medium" }, result.resin_name || result.plastic_type))
 ),
 e("div", { className: "flex flex-col items-end gap-1.5" },
@@ -318,4 +318,5 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
 
