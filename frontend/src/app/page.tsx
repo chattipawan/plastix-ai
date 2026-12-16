@@ -90,6 +90,158 @@ function EcoTerrarium({ scanCount, totalCo2, onDemoBoost, onResetPlant }: { scan
     )
   );
 }
+function BioVeinsCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId: number;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const mouse = { x: width / 2, y: height / 2, active: false };
+    let clickShape: { x: number; y: number; life: number } | null = null;
+
+    // Generate organic tree-vein root nodes along left & right edges
+    const roots: { x: number; y: number; side: number; phase: number }[] = [];
+    for (let i = 0; i < 14; i++) {
+      const side = i % 2 === 0 ? 0 : 1;
+      roots.push({
+        x: side === 0 ? 0 : width,
+        y: (height / 14) * i + 30,
+        side,
+        phase: i * 0.6,
+      });
+    }
+
+    const onResize = () => {
+      if (!canvas) return;
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      roots.forEach((r, idx) => {
+        r.x = r.side === 0 ? 0 : width;
+        r.y = (height / 14) * idx + 30;
+      });
+    };
+
+    const onMouseMove = (ev: MouseEvent) => {
+      mouse.x = ev.clientX;
+      mouse.y = ev.clientY;
+      mouse.active = true;
+    };
+
+    const onClick = (ev: MouseEvent) => {
+      clickShape = { x: ev.clientX, y: ev.clientY, life: 1.0 };
+    };
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("click", onClick);
+
+    const drawBranch = (x1: number, y1: number, x2: number, y2: number, depth: number, alpha: number) => {
+      if (depth <= 0) return;
+      const midX = (x1 + x2) * 0.5 + (y2 - y1) * 0.14;
+      const midY = (y1 + y2) * 0.5 - (x2 - x1) * 0.14;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(midX, midY, x2, y2);
+      ctx.strokeStyle = `rgba(57, 255, 20, ${alpha})`;
+      ctx.lineWidth = depth * 0.65;
+      ctx.stroke();
+
+      if (depth > 1) {
+        const forkX = midX + (x2 - x1) * 0.25 + (Math.random() - 0.5) * 18;
+        const forkY = midY + (y2 - y1) * 0.25 + (Math.random() - 0.5) * 18;
+        drawBranch(midX, midY, forkX, forkY, depth - 1, alpha * 0.65);
+      }
+    };
+
+    const drawEcoLeafShape = (cx: number, cy: number, life: number) => {
+      const scale = (1.15 - life * 0.35) * 58;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate((1 - life) * 0.8);
+      ctx.shadowColor = "#39FF14";
+      ctx.shadowBlur = 22;
+      ctx.strokeStyle = `rgba(57, 255, 20, ${life})`;
+      ctx.lineWidth = 2.2;
+
+      // 3-petal Circular Eco-Leaf / Recycling Constellation
+      for (let i = 0; i < 3; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI * 2) / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, -scale * 0.2);
+        ctx.bezierCurveTo(scale * 0.55, -scale * 0.85, scale * 0.85, -scale * 0.15, 0, -scale * 1.05);
+        ctx.bezierCurveTo(-scale * 0.85, -scale * 0.15, -scale * 0.55, -scale * 0.85, 0, -scale * 0.2);
+        ctx.stroke();
+
+        // Inner leaf vein
+        ctx.beginPath();
+        ctx.moveTo(0, -scale * 0.25);
+        ctx.lineTo(0, -scale * 0.92);
+        ctx.strokeStyle = `rgba(57, 255, 20, ${life * 0.6})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    };
+
+    let tick = 0;
+    const render = () => {
+      tick += 0.02;
+      ctx.clearRect(0, 0, width, height);
+
+      // Draw organic side tree veins traveling toward mouse cursor
+      roots.forEach((r) => {
+        const dx = mouse.x - r.x;
+        const dy = mouse.y - r.y;
+        const dist = Math.hypot(dx, dy);
+        const reach = Math.min(260, Math.max(95, 420 - dist * 0.45));
+        const angle = Math.atan2(dy, dx) + Math.sin(tick + r.phase) * 0.12;
+        const tipX = r.x + Math.cos(angle) * reach;
+        const tipY = r.y + Math.sin(angle) * reach;
+
+        drawBranch(r.x, r.y, tipX, tipY, 3, 0.28);
+
+        // Glowing bio-node tip
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(57, 255, 20, 0.75)";
+        ctx.fill();
+      });
+
+      // On click: converge veins into a glowing 3-Leaf Circular Eco-Symbol
+      if (clickShape && clickShape.life > 0) {
+        drawEcoLeafShape(clickShape.x, clickShape.y, clickShape.life);
+        clickShape.life -= 0.018;
+        if (clickShape.life <= 0) clickShape = null;
+      }
+
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("click", onClick);
+    };
+  }, []);
+
+  return React.createElement("canvas", {
+    ref: canvasRef,
+    className: "fixed inset-0 pointer-events-none z-[1]",
+  });
+}
+
 export default function PlastixAIApp() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -201,7 +353,7 @@ export default function PlastixAIApp() {
   const e = React.createElement;
 
   return e("div", { className: "min-h-screen bg-[#020804] text-emerald-50 relative overflow-x-hidden" },
-    e("div", { className: "fixed inset-0 pointer-events-none" },
+    e(BioVeinsCanvas, null), e("div", { className: "fixed inset-0 pointer-events-none" },
       e("div", { className: "absolute top-[-12%] left-[-8%] w-[540px] h-[540px] bg-[#39FF14]/15 rounded-full blur-[140px]" }),
       e("div", { className: "absolute bottom-[-12%] right-[-8%] w-[540px] h-[540px] bg-[#00FF66]/12 rounded-full blur-[140px]" }), e("div", { className: "absolute inset-0 opacity-[0.09]", style: { backgroundImage: "linear-gradient(to right, #39FF14 1px, transparent 1px), linear-gradient(to bottom, #39FF14 1px, transparent 1px)", backgroundSize: "40px 40px" } }), e("div", { className: "absolute top-1/4 left-1/3 w-2 h-2 rounded-full bg-[#39FF14] animate-ping" }), e("div", { className: "absolute top-2/3 right-1/4 w-2 h-2 rounded-full bg-[#39FF14] animate-pulse" })
     ),
@@ -318,6 +470,7 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
 
 
 
