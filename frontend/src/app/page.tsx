@@ -242,7 +242,7 @@ function BioVeinsCanvas() {
   });
 }
 
-export default function PlastixAIApp() {
+export default function ECOVISIONAIApp() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -287,11 +287,11 @@ export default function PlastixAIApp() {
 
   const downloadReport = () => {
     if (!result) return;
-    const text = ["=== PLASTIX AI (PS-34) SUSTAINABILITY SCAN REPORT ===", "Item: " + result.item_name, "Resin Code: #" + result.resin_code + " (" + (result.resin_name || result.plastic_type) + ")", "Recyclable: " + (result.recyclable ? "YES" : "SPECIAL DISPOSAL"), "", "[RECYCLING PROTOCOL]", result.recycling_instructions, "", "[DIY UPCYCLING BLUEPRINT]", result.upcycling_idea].join("\n");
+    const text = ["=== ECOVISION AI (PS-34) SUSTAINABILITY SCAN REPORT ===", "Item: " + result.item_name, "Resin Code: #" + result.resin_code + " (" + (result.resin_name || result.plastic_type) + ")", "Recyclable: " + (result.recyclable ? "YES" : "SPECIAL DISPOSAL"), "", "[RECYCLING PROTOCOL]", result.recycling_instructions, "", "[DIY UPCYCLING BLUEPRINT]", result.upcycling_idea].join("\n");
     const blob = new Blob([text], { type: "text/plain" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "PlastixAI-Report-Code-" + result.resin_code + ".txt";
+    a.download = "ECOVISIONAI-Report-Code-" + result.resin_code + ".txt";
     a.click();
   };
 
@@ -381,7 +381,7 @@ export default function PlastixAIApp() {
           e("div", { className: "w-11 h-11 rounded-2xl bg-[#39FF14] flex items-center justify-center neon-glow" }, e(Recycle, { className: "w-6 h-6 text-[#020804] stroke-[2.5]" })),
           e("div", null,
             e("div", { className: "flex items-center gap-2.5" },
-              e("h1", { className: "text-xl font-black tracking-wider text-[#39FF14] neon-text-glow" }, "PLASTIX AI"),
+              e("h1", { className: "text-xl font-black tracking-wider text-[#39FF14] neon-text-glow" }, "ECOVISION AI"),
               e("span", { className: "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#39FF14]/15 text-[#39FF14] border border-[#39FF14]/40" }, "PS-34")
             ),
             e("p", { className: "text-xs text-emerald-200/70" }, "Neon Polymer Vision & Circular Waste Intelligence")
@@ -470,6 +470,7 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
 
 
 

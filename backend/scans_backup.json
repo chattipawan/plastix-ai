@@ -1,5 +1,18 @@
 [
   {
+    "id": 1797411672013,
+    "created_at": "2026-12-16T09:01:12.013421",
+    "item_name": "Clipboard",
+    "resin_code": "7",
+    "resin_name": "OTHER (Miscellaneous/Composite plastics)",
+    "recyclable": false,
+    "recycling_instructions": "Composite clipboards containing metal clips and multi-layered printed paper or mixed polymers cannot be recycled through standard curbside municipal streams in India. Please discard responsibly in dry waste or check with local scrap dealers for material separation feasibility.",
+    "upcycling_idea": "Remove the metal clip and reuse the rigid board as a backing support for wall art, a serving tray base, or a desk organizer divider.",
+    "safety_note": "Avoid exposing composite boards to prolonged moisture or direct heat as delamination and warping may release adhesives.",
+    "co2_saved_grams": 45,
+    "db_saved": false
+  },
+  {
     "id": 1797410781540,
     "created_at": "2026-12-16T08:46:21.540650",
     "item_name": "Mobile Phone Case",
