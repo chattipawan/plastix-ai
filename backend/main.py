@@ -96,48 +96,36 @@ async def scan_plastic(file: UploadFile = File(...)):
     data["db_saved"] = db_saved
     return data
 
-RESET_FILE = "reset_state.json"
-
-def get_sb_offset() -> int:
-    if os.path.exists(RESET_FILE):
-        try:
-            with open(RESET_FILE, "r", encoding="utf-8") as f:
-                return int(json.load(f).get("sb_offset", 0))
-        except Exception:
-            return 0
-    return 0
-
 @app.get("/api/scans")
 def get_recent_scans():
-    backup = load_backup()
-    sb_count = 0
     if supabase:
         try:
-            res = supabase.table("scans").select("id").limit(500).execute()
-            sb_count = len(res.data) if res.data else 0
-        except Exception:
-            sb_count = 0
-    net_sb = max(0, sb_count - get_sb_offset())
-    total = max(len(backup), net_sb)
-    if len(backup) >= total:
-        return {"scans": backup}
-    padded = backup + [{"item_name": "Synced Scan", "resin_code": "1", "recyclable": True}] * (total - len(backup))
-    return {"scans": padded}
+            res = supabase.table("scans").select("*").order("id", desc=False).limit(500).execute()
+            rows = res.data or []
+            # Count only scans recorded AFTER the latest __RESET__ marker row in PostgreSQL
+            last_reset_idx = -1
+            for idx, r in enumerate(rows):
+                if r.get("item_name") == "__RESET__":
+                    last_reset_idx = idx
+            active_rows = rows[last_reset_idx + 1:]
+            return {"scans": list(reversed(active_rows))}
+        except Exception as e:
+            print("SUPABASE SELECT ERROR:", e)
+    return {"scans": load_backup()}
 
 @app.post("/api/reset")
 def reset_terrarium():
     if os.path.exists(BACKUP_FILE):
         with open(BACKUP_FILE, "w", encoding="utf-8") as f:
             json.dump([], f)
-    sb_count = 0
     if supabase:
         try:
-            res = supabase.table("scans").select("id").limit(500).execute()
-            sb_count = len(res.data) if res.data else 0
-        except Exception:
-            sb_count = 0
-    with open(RESET_FILE, "w", encoding="utf-8") as f:
-        json.dump({"sb_offset": sb_count}, f)
+            supabase.table("scans").insert({
+                "item_name": "__RESET__",
+                "resin_code": "0",
+                "plastic_type": "RESET_MARKER",
+                "recyclable": False
+            }).execute()
+        except Exception as e:
+            print("SUPABASE RESET ERROR:", e)
     return {"status": "reset", "scans": []}
-
-
