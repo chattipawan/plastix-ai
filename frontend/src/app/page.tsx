@@ -103,126 +103,90 @@ function BioVeinsCanvas() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const mouse = { x: width / 2, y: height / 2, active: false };
-    let clickShape: { x: number; y: number; life: number } | null = null;
+    const mouse = { x: width / 2, y: height / 2, targetX: width / 2, targetY: height / 2 };
+    let pulseRings: { x: number; y: number; r: number; alpha: number }[] = [];
 
-    // Generate organic tree-vein root nodes along left & right edges
-    const roots: { x: number; y: number; side: number; phase: number }[] = [];
-    for (let i = 0; i < 14; i++) {
-      const side = i % 2 === 0 ? 0 : 1;
-      roots.push({
-        x: side === 0 ? 0 : width,
-        y: (height / 14) * i + 30,
-        side,
-        phase: i * 0.6,
-      });
-    }
+    const particles = Array.from({ length: 42 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: -0.25 - Math.random() * 0.45,
+      size: 1.5 + Math.random() * 2.5,
+      alpha: 0.25 + Math.random() * 0.55,
+    }));
 
     const onResize = () => {
       if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-      roots.forEach((r, idx) => {
-        r.x = r.side === 0 ? 0 : width;
-        r.y = (height / 14) * idx + 30;
-      });
     };
 
     const onMouseMove = (ev: MouseEvent) => {
-      mouse.x = ev.clientX;
-      mouse.y = ev.clientY;
-      mouse.active = true;
+      mouse.targetX = ev.clientX;
+      mouse.targetY = ev.clientY;
     };
 
     const onClick = (ev: MouseEvent) => {
-      clickShape = { x: ev.clientX, y: ev.clientY, life: 1.0 };
+      pulseRings.push({ x: ev.clientX, y: ev.clientY, r: 8, alpha: 0.9 });
     };
 
     window.addEventListener("resize", onResize);
     window.addEventListener("mousemove", onMouseMove);
     window.addEventListener("click", onClick);
 
-    const drawBranch = (x1: number, y1: number, x2: number, y2: number, depth: number, alpha: number) => {
-      if (depth <= 0) return;
-      const midX = (x1 + x2) * 0.5 + (y2 - y1) * 0.14;
-      const midY = (y1 + y2) * 0.5 - (x2 - x1) * 0.14;
-
-      ctx.beginPath();
-      ctx.moveTo(x1, y1);
-      ctx.quadraticCurveTo(midX, midY, x2, y2);
-      ctx.strokeStyle = `rgba(57, 255, 20, ${alpha})`;
-      ctx.shadowBlur = 0; ctx.lineWidth = depth * 0.65;
-      ctx.stroke();
-
-      if (depth > 1) {
-        const forkX = midX + (x2 - x1) * 0.25 + (Math.random() - 0.5) * 18;
-        const forkY = midY + (y2 - y1) * 0.25 + (Math.random() - 0.5) * 18;
-        drawBranch(midX, midY, forkX, forkY, depth - 1, alpha * 0.65);
-      }
-    };
-
-    const drawEcoLeafShape = (cx: number, cy: number, life: number) => {
-      const scale = (1.15 - life * 0.35) * 58;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate((1 - life) * 0.8);
-      ctx.shadowColor = "#39FF14";
-      ctx.shadowBlur = 22;
-      ctx.strokeStyle = `rgba(57, 255, 20, ${life})`;
-      ctx.lineWidth = 2.2;
-
-      // 3-petal Circular Eco-Leaf / Recycling Constellation
-      for (let i = 0; i < 3; i++) {
-        ctx.save();
-        ctx.rotate((i * Math.PI * 2) / 3);
-        ctx.beginPath();
-        ctx.moveTo(0, -scale * 0.2);
-        ctx.bezierCurveTo(scale * 0.55, -scale * 0.85, scale * 0.85, -scale * 0.15, 0, -scale * 1.05);
-        ctx.bezierCurveTo(-scale * 0.85, -scale * 0.15, -scale * 0.55, -scale * 0.85, 0, -scale * 0.2);
-        ctx.stroke();
-
-        // Inner leaf vein
-        ctx.beginPath();
-        ctx.moveTo(0, -scale * 0.25);
-        ctx.lineTo(0, -scale * 0.92);
-        ctx.strokeStyle = `rgba(57, 255, 20, ${life * 0.6})`;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.restore();
-    };
-
-    let tick = 0;
     const render = () => {
-      tick += 0.02;
       ctx.clearRect(0, 0, width, height);
 
-      // Draw organic side tree veins traveling toward mouse cursor
-      roots.forEach((r) => {
-        const dx = mouse.x - r.x;
-        const dy = mouse.y - r.y;
-        const dist = Math.hypot(dx, dy);
-        const reach = Math.min(260, Math.max(95, 420 - dist * 0.45));
-        const angle = Math.atan2(dy, dx) + Math.sin(tick + r.phase) * 0.12;
-        const tipX = r.x + Math.cos(angle) * reach;
-        const tipY = r.y + Math.sin(angle) * reach;
+      // Smooth cursor spotlight glow
+      mouse.x += (mouse.targetX - mouse.x) * 0.08;
+      mouse.y += (mouse.targetY - mouse.y) * 0.08;
 
-        drawBranch(r.x, r.y, tipX, tipY, 3, 0.28);
+      const grad = ctx.createRadialGradient(mouse.x, mouse.y, 10, mouse.x, mouse.y, 260);
+      grad.addColorStop(0, "rgba(57, 255, 20, 0.14)");
+      grad.addColorStop(0.5, "rgba(0, 255, 102, 0.05)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
 
-        // Glowing bio-node tip
+      // Floating rising bio-luminescent spores + subtle constellation links
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.y < -10) { p.y = height + 10; p.x = Math.random() * width; }
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+
         ctx.beginPath();
-        ctx.arc(tipX, tipY, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(57, 255, 20, 0.75)";
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(57, 255, 20, ${p.alpha})`;
         ctx.fill();
+
+        // Connect nearby spores within 110px
+        for (let j = idx + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const d = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (d < 110) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(57, 255, 20, ${(1 - d / 110) * 0.18})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
       });
 
-      // On click: converge veins into a glowing 3-Leaf Circular Eco-Symbol
-      if (clickShape && clickShape.life > 0) {
-        drawEcoLeafShape(clickShape.x, clickShape.y, clickShape.life);
-        clickShape.life -= 0.018;
-        if (clickShape.life <= 0) clickShape = null;
-      }
+      // Sonar shockwave rings on click
+      pulseRings.forEach((ring) => {
+        ctx.beginPath();
+        ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(57, 255, 20, ${ring.alpha})`;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ring.r += 3.5;
+        ring.alpha -= 0.022;
+      });
+      pulseRings = pulseRings.filter((r) => r.alpha > 0);
 
       animId = requestAnimationFrame(render);
     };
@@ -470,6 +434,7 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
 
 
 
