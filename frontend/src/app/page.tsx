@@ -280,7 +280,7 @@ export default function EccoVisionApp() {
     canvas.width = video.videoWidth || 640; canvas.height = video.videoHeight || 480;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width, 0); ctx.scale(-1, 1); ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     canvas.toBlob((blob) => {
       if (!blob) return;
       const file = new File([blob], "webcam-scan.jpg", { type: "image/jpeg" });
@@ -378,7 +378,7 @@ e("div", { className: "flex items-center gap-2" },
 e("div", { onClick: () => { if (!cameraOpen) fileInputRef.current?.click(); }, onDragOver: (ev: any) => ev.preventDefault(), onDrop: (ev: any) => { ev.preventDefault(); if (ev.dataTransfer.files?.[0]) handleFile(ev.dataTransfer.files[0]); }, className: "relative h-64 rounded-2xl border-2 border-dashed border-[#39FF14]/45 hover:border-[#39FF14] bg-[#010502]/80 flex flex-col items-center justify-center cursor-pointer overflow-hidden transition group" },
 e("input", { ref: fileInputRef, type: "file", accept: "image/*", className: "hidden", onChange: (ev: any) => { if (ev.target.files?.[0]) handleFile(ev.target.files[0]); } }),
 cameraOpen ? [
-e("video", { key: "vid", ref: videoRef, autoPlay: true, playsInline: true, muted: true, className: "w-full h-full object-cover" }),
+e("video", { key: "vid", ref: videoRef, autoPlay: true, playsInline: true, muted: true, className: "w-full h-full object-cover -scale-x-100" }),
 e("div", { key: "hud", className: "absolute inset-4 border border-[#39FF14]/50 rounded-xl pointer-events-none flex items-end justify-center pb-3" },
 e("button", { type: "button", onClick: (ev: any) => { ev.stopPropagation(); capturePhoto(); }, className: "pointer-events-auto px-4 py-2 rounded-full bg-[#39FF14] text-[#020804] font-black text-xs flex items-center gap-1.5 neon-glow cursor-pointer hover:bg-[#52ff33]" }, e(Camera, { className: "w-4 h-4" }), "Capture Snapshot")
 )
@@ -434,6 +434,7 @@ e(EcoTerrarium, { scanCount: effectiveScans, totalCo2: totalCo2, onDemoBoost: ha
 )
 );
 }
+
 
 
 
